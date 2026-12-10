@@ -4,100 +4,101 @@
 """
 liaison_pt.py
 =============
-Module de sandhi portugais — **encadeamento** (resyllabification) +
-**sonorisation de liaison** (s/S → z/Z), trois modes en option
-(``off`` par défaut).
+Portuguese sandhi module — **encadeamento** (resyllabification) +
+**linking voicing** (s/S → z/Z), three optional modes (``off`` by
+default).
 
-Le sandhi du portugais est structurellement celui de l'espagnol (une
-consonne finale migre en attaque) avec UNE variation propre : la
-consonne finale /s/ — palatale [ʃ] en forme pausale dans le g2p du
-dépôt (convention Lisbonne : « os » → ``oS``, « amigos » →
-``a.mi.guS``) — **se voise** quand elle lie : [ʃ] → [ʒ] (« os
-amigos » → [oʒɐˈmiɡuʃ] → ``o.Z@.mi.guS`` ; la variante alvéolaire
-[s] → [z] est couverte par la même table). Deux phénomènes
-inter-mots que le g2p strictement mot-à-mots ne peut pas produire :
+The Portuguese sandhi is structurally that of Spanish (a final
+consonant migrates to the onset) with ONE idiosyncratic variation:
+the final consonant /s/ — palatal [ʃ] in pausal form in the
+repository g2p (Lisbon convention: « os » → ``oS``, « amigos » →
+``a.mi.guS``) — **voices** when it links: [ʃ] → [ʒ] (« os amigos »
+→ [oʒɐˈmiɡuʃ] → ``o.Z@.mi.guS``; the alveolar variant [s] → [z] is
+covered by the same table). Two cross-word phenomena that a
+strictly word-by-word g2p cannot produce:
 
-* **encadeamento** : la consonne finale de W1 (s→S, r→R, l, d, z…)
-  — coda de sa dernière syllabe en forme isolée — devient l'**attaque**
-  de la première syllabe de W2 à initiale vocalique : « os amigos »
-  → ``o.Z@.mi.guS`` ; « ser útil » → ``se.Ru.til`` ; « mar azul » →
-  ``ma.R@.zul`` ; « dos elefantes » → ``du.Ze.le.f@~teS``.
-* **sonorisation de liaison** (EP/BP) : la finale /s/ voise devant
-  voyelle — table ``{S: Z, s: z}`` — miroir de la sonorisation
-  française « les » → /le/ + /z/ ; les autres consonnes (R, l, d…)
-  migrent sans changement.
+* **encadeamento**: the final consonant of W1 (s→S, r→R, l, d, z…)
+  — coda of its last syllable in isolated form — becomes the
+  **onset** of the first syllable of the vowel-initial W2: « os
+  amigos » → ``o.Z@.mi.guS``; « ser útil » → ``se.Ru.til``; « mar
+  azul » → ``ma.R@.zul``; « dos elefantes » → ``du.Ze.le.f@~teS``.
+* **linking voicing** (EP/BP): the final /s/ voices before a vowel
+  — table ``{S: Z, s: z}`` — mirror of the French voicing « les »
+  → /le/ + /z/; the other consonants (R, l, d…) migrate unchanged.
 
-Non traité (documenté) :
+Not handled (documented):
 
-* l'**élision** atone (« de água » → [dɐˈaɡwɐ]) — elle SUPPRIMERAIT
-  un noyau syllabique et désalignerait les plans F0 du patch prosody
-  (l'invariant du framework : une clé de liaison n'est jamais un
-  noyau) ; de plus elle est régionale (BP familier) ;
-* la **nasalisation progressive** (« um elefante » → [ũe...] : « um »
-  finit en voyelle nasale ``u~``, sans consonne migra­toire — la
-  paire reste sans sandhi, ce qui est la forme soignée).
+* atonic **élision** (« de água » → [dɐˈaɡwɐ]) — it WOULD DELETE a
+  syllabic nucleus and misalign the F0 plans of the prosody patch
+  (the framework invariant: a linking key is never a nucleus);
+  moreover it is regional (colloquial BP);
+* **progressive nasalization** (« um elefante » → [ũe...]: « um »
+  ends in a nasal vowel ``u~``, with no migratory consonant — the
+  pair stays without sandhi, which is the careful form).
 
-Contraintes du patch (respectées et testées sur clone) :
+Patch constraints (respected and tested on a clone):
 
-  * **aucune modification du moteur de synthèse** — le patch vit
-    dans la couche utils (texte/g2p), comme les patchs prosody et
-    liaisons fr/it/es ; le moteur reçoit un SAMPA ordinaire dont les
-    attaque-CV des mots liés (``o.Z@.mi.guS``) sont exactement la
-    convention de son propre g2p portugais ;
-  * **compatible toutes les langues** — les tables ne s'appliquent
-    qu'à des paires de mots portugais ; pour tout autre profil le
-    patch est inactif (avertissement + no-op) ;
-  * **compatible avec le patch prosody** (``--expressive``) et avec
-    les patchs fr/it/es (profils disjoints dans le même registre) :
-    l'encadeamento déplace une CONSONNE (jamais un noyau), donc les
-    indices de noyaux des plans F0 restent alignés ; jamais à travers
-    d'une pause (« % », « | », virgule) ;
-  * **indépendant des commits g2p précédents** — aucun import depuis
-    ``g2p_pt`` : le g2p actif n'est appelé que par son interface
-    publique ``(text, warnings) -> str`` (profil ``setlang``), mot
-    par mot. Toutes les tables sont fraîches.
+  * **no modification of the synthesis engine** — the patch lives
+    in the utils layer (text/g2p), like the prosody and fr/it/es
+    liaison patches; the engine receives an ordinary SAMPA whose
+    CV onsets of the linked words (``o.Z@.mi.guS``) are exactly the
+    convention of its own Portuguese g2p;
+  * **compatible with all languages** — the tables only apply to
+    Portuguese word pairs; for any other profile the patch is
+    inactive (warning + no-op);
+  * **compatible with the prosody patch** (``--expressive``) and
+    with the fr/it/es patches (disjoint profiles in the same
+    registry): the encadeamento moves a CONSONANT (never a
+    nucleus), so the nucleus indices of the F0 plans stay aligned;
+    never across a pause (« % », « | », comma);
+  * **independent of the previous g2p commits** — no import from
+    ``g2p_pt``: the active g2p is only called through its public
+    interface ``(text, warnings) -> str`` (``setlang`` profile),
+    word by word. All the tables are fresh.
 
-Les trois modes (option ``--liaison`` / ``Pipeline(liaison=...)``)
+The three modes (option ``--liaison`` / ``Pipeline(liaison=...)``)
 ----------------------------------------------------------------------
-1. ``pre``  — **avant le g2p** : réécriture du TEXTE orthographique.
-   W1 amputé de sa consonne finale (« os » → « o », « ser » → « se »)
-   et W2 à initiale consonantisée avec la forme LIÉE sonorisée
-   (« amigos » → « jamigos » : le « j » code le [ʒ] lié, « útil » →
-   « rútil »), chaque réécriture VÉRIFIÉE par aller-retour. Limites
-   mesurées et acceptées : la **réduction vocalique atone** du
-   portugais (a/ǝ, e/ǝ, o/u — « as » → « a » lu [a] contre ``@S``
-   amputé ``@`` ; « sol » → « so » lu [su] contre ``sO``) —
-   tolérances documentées, miroir espagnol/italien.
-2. ``g2p`` — **dans la couche g2p** (RECOMMANDÉ) : passerelle
-   portugaise consciente du sandhi — le g2p de base est interrogé
-   mot par mot (oracle), les paires sont fusionnées au niveau SAMPA
-   avec la consonne sonorisée en ATTAQUE : « os amigos » →
-   ``o.Z@.mi.guS``. Sans paire, sortie bit-identique au g2p.
-3. ``post`` — **après le g2p** : post-processeur SAMPA pur. Le g2p
-   reste totalement intact ; le patch aligne les tokens mot par mot
-   sur le SAMPA produit (y compris le SAMPA respiré « % » du plan
-   expressif) et déplace la consonne aux frontières mot-mot.
-   N'insère JAMAIS à travers une pause. Comme en espagnol,
-   l'encadeamento est un DÉPLACEMENT (deux slots réécrits) — les
-   modes g2p et post produisent des sorties identiques (l'oracle
-   étant l'identité), la différence est architecturale.
+1. ``pre``  — **before the g2p**: rewriting of the orthographic
+   TEXT. W1 amputated of its final consonant (« os » → « o », «
+   ser » → « se ») and W2 with a consonantized initial in the
+   voiced LINKED form (« amigos » → « jamigos »: the « j » encodes
+   the linked [ʒ], « útil » → « rútil »), each rewriting CHECKED by
+   round-trip. Measured and accepted limits: the **atonic vowel
+   reduction** of Portuguese (a/ǝ, e/ǝ, o/u — « as » → « a » read
+   [a] against ``@S`` amputated to ``@``; « sol » → « so » read
+   [su] against ``sO``) — documented tolerances, mirror of
+   Spanish/Italian.
+2. ``g2p`` — **inside the g2p layer** (RECOMMENDED): sandhi-aware
+   Portuguese gateway — the base g2p is queried word by word
+   (oracle), the pairs are merged at the SAMPA level with the
+   voiced consonant in ONSET position: « os amigos » →
+   ``o.Z@.mi.guS``. Without a pair, output bit-identical to the
+   g2p.
+3. ``post`` — **after the g2p**: pure SAMPA post-processor. The g2p
+   stays fully intact; the patch aligns the tokens word by word
+   onto the produced SAMPA (including the breathed SAMPA « % » of
+   the expressive plan) and moves the consonant at word-word
+   boundaries. NEVER inserts across a pause. As in Spanish, the
+   encadeamento is a DISPLACEMENT (two slots rewritten) — the g2p
+   and post modes produce identical outputs (the oracle being the
+   identity), the difference is architectural.
 
 Invariants
 ----------
-* ``liaison=off`` → sorties bit-identiques au pipeline sans patch ;
-* un mode ne modifie jamais une phrase sans paire de sandhi ;
-* encadeamento uniquement si W1 finit par une consonne SIMPLE
-  (jamais un glide, jamais une nasale vocalisée ``u~``/``@~``),
-  uniquement si W2 commence par une voyelle ; jamais à travers une
-  pause.
+* ``liaison=off`` → outputs bit-identical to the pipeline without
+  the patch;
+* a mode never modifies a sentence without a sandhi pair;
+* encadeamento only if W1 ends in a SIMPLE consonant (never a
+  glide, never a vocalized nasal ``u~``/``@~``), only if W2 begins
+  with a vowel; never across a pause.
 
-Références phonologiques (tables fraîches) : M. H. M. Mateus,
-  E. d'Andrade, « The Phonology of Portuguese » (OUP, 2000) —
-  encadeamento, voicing de liaison ; J. M. Câmara, « Estrutura da
-  Língua Portuguesa » (Vozes, 1970) ; Luís, C. « Sandhi in
-  European Portuguese » proc. SST 2002. Usage TTS : la consonne liée
-  est l'attaque de la syllabe suivante (convention du g2p portugais
-  du dépôt).
+Phonological references (fresh tables): M. H. M. Mateus,
+E. d'Andrade, « The Phonology of Portuguese » (OUP, 2000) —
+encadeamento, linking voicing; J. M. Câmara, « Estrutura da Língua
+Portuguesa » (Vozes, 1970); Luís, C. « Sandhi in European
+Portuguese » proc. SST 2002. TTS usage: the linked consonant is
+the onset of the following syllable (convention of the
+repository's Portuguese g2p).
 """
 
 from __future__ import annotations
@@ -123,8 +124,8 @@ except ImportError:                                    # pragma: no cover
 
 
 def _rank(level) -> int:
-    """Rank effectif : ``None`` = standard (comportement v3 exact,
-    bit-identique au patch 5 langues)."""
+    """Effective rank: ``None`` = standard (exact v3 behavior,
+    bit-identical to the 5-language patch)."""
     return LEVEL_STANDARD if level is None else level_rank(level)
 
 __all__ = [
@@ -138,43 +139,44 @@ __all__ = [
     'plan_pairs',
 ]
 
-#: Modes acceptés par l'option.
+#: Modes accepted by the option.
 LIAISON_MODES: Tuple[str, ...] = ('off', 'pre', 'g2p', 'post')
 
-#: Langues supportées (le sandhi traité ici est celui du portugais).
+#: Supported languages (the sandhi handled here is that of Portuguese).
 LIAISON_LANGS: FrozenSet[str] = frozenset({'pt'})
 
 G2PCallable = Callable[..., str]
 
 
 # ===========================================================================
-# 1. Tables phonologiques fraîches
+# 1. Fresh phonological tables
 # ===========================================================================
 
-#: Voyelles du SAMPA moteur (test « initiale de token vocalique »).
+#: Vowels of the engine SAMPA (test "vocalic token onset").
 _TOK_VOWELS = frozenset('aeiouyEO269@2')
 
-#: Clés SAMPA multi-caractères.
+#: Multi-character SAMPA keys.
 _TOKEN_PAIRS = ('tS', 'dZ')
 
-#: Sonorisation de liaison (EP/BP) : la finale /s/ voise devant
-#: voyelle — variante palatale du g2p (S=[ʃ] → Z=[ʒ], convention
-#: Lisbonne) ET variante alvéolaire (s → z).
+#: Linking voicing (EP/BP): the final /s/ voices before a vowel —
+#: palatal variant of the g2p (S=[ʃ] → Z=[ʒ], Lisbon convention)
+#: AND alveolar variant (s → z).
 _LINK_VOICING: Dict[str, str] = {'S': 'Z', 's': 'z'}
 
-#: Orthographe de la consonne liée pour le mode pre : Z → « j »
-#: (jato, jamigos), z → « z », R → « r », autres consonnes → elles-
-#: mêmes. None = non écrivable.
+#: Spelling of the linked consonant for the pre mode: Z → « j »
+#: (jato, jamigos), z → « z », R → « r », other consonants →
+#: themselves. None = not writable.
 _LINK_SPELLING: Dict[str, str] = {
     'Z': 'j', 'z': 'z', 'R': 'r', 'r': 'r', 'l': 'l', 'n': 'n',
     'd': 'd', 't': 't', 'm': 'm', 'v': 'v', 'f': 'f', 'b': 'b',
     'g': 'g', 'p': 'p', 'k': 'k', 's': 'z', 'S': 'j',
 }
 
-#: Réduction vocalique atone du portugais, tolérée pour l'aller-retour
-#: du mode pre (le pseudo-mot passe par les RÈGLES, le mot droit par
-#: le LEXIQUE) : « jamigos » → ``Za.mi.goS`` vs ``Z@.mi.guS``,
-#: « se » → ``s@`` vs ``se`` amputé de ``seR``. Paires (want, got).
+#: Portuguese atonic vowel reduction, tolerated for the round-trip
+#: of the pre mode (the pseudo-word goes through the RULES, the
+#: right word through the LEXICON): « jamigos » → ``Za.mi.goS``
+#: vs ``Z@.mi.guS``, « se » → ``s@`` vs ``se`` amputated from
+#: ``seR``. Pairs (want, got).
 _PRE_TOLERANCE = frozenset({
     ('@', 'a'), ('a', '@'), ('e', '@'), ('@', 'e'),
     ('o', 'u'), ('u', 'o'), ('O', 'u'), ('O', 'o'),
@@ -182,7 +184,7 @@ _PRE_TOLERANCE = frozenset({
 
 
 def _token_keys(tok: str) -> List[str]:
-    """Token connecté → liste de clés (affriquées 'tS'/'dZ' gardées)."""
+    """Connected token → list of keys (affricates 'tS'/'dZ' kept)."""
     keys: List[str] = []
     for group in tok.split('.'):
         i = 0
@@ -198,14 +200,14 @@ def _token_keys(tok: str) -> List[str]:
 
 
 def _split_final_consonant(tok1: str) -> Optional[Tuple[str, str]]:
-    """(reste, consonne) si la dernière syllabe de tok1 finit par une
-    consonne simple déplaçable, None sinon.
+    """(rest, consonant) if the last syllable of tok1 ends in a
+    single movable consonant, else None.
 
-    'oS' → ('o', 'S') ; 'seR' → ('se', 'R') ; 'duS' → ('du', 'S') ;
-    'maR' → ('ma', 'R'). None si le token finit par une voyelle ou
-    une voyelle nasale ('u~', '@~j', 'ko~' : la nasale finale est
-    VOCALISÉE en portugais — pas de consonne migra­toire), un glide,
-    ou si l'amputation laisserait une syllabe sans noyau."""
+    'oS' → ('o', 'S'); 'seR' → ('se', 'R'); 'duS' → ('du', 'S');
+    'maR' → ('ma', 'R'). None if the token ends in a vowel or a
+    nasal vowel ('u~', '@~j', 'ko~': the final nasal is VOCALIZED
+    in Portuguese — no migratory consonant), a glide, or if the
+    amputation would leave a syllable without a nucleus."""
     if not tok1:
         return None
     last = tok1.split('.')[-1]
@@ -226,30 +228,29 @@ def _split_final_consonant(tok1: str) -> Optional[Tuple[str, str]]:
 
 
 def _starts_with_vowel(tok2: str) -> bool:
-    """W2 commence par une voyelle SAMPA (attaque vocalique)."""
+    """W2 begins with a SAMPA vowel (vocalic onset)."""
     if not tok2:
         return False
     first = _token_keys(tok2.split('.')[0])
     return bool(first) and first[0] in _TOK_VOWELS
 
 
-#: Mots-outils (classe fermée) : l'encadeamento après eux est
-#: catégorique → niveau MINIMAL. Après tout autre W1 (mot
-#: lexical), l'encadeamento est productif → STANDARD. Le
-#: voicing /s/→[z] fait partie de la RÈGLE d'encadeamento elle-même
-#: (le niveau est un filtre de COUVERTURE, jamais un changement
-#: de phonologie — cf. base.py). Vue éditable :
+#: Function words (closed class): the encadeamento after them is
+#: categorical → MINIMAL level. After any other W1 (lexical word),
+#: the encadeamento is productive → STANDARD. The /s/→[z] voicing
+#: is part of the encadeamento RULE itself (the level is a COVERAGE
+#: filter, never a phonology change — cf. base.py). Editable view:
 #: sandhi/data/pt_function_words.txt.
 _FUNC_WORDS: FrozenSet[str] = load_wordlist(
     'pt_function_words.txt', frozenset({
-        # articles / déterminants / pronoms atones
+        # articles / determiners / atonic pronouns
         'o', 'a', 'os', 'as', 'um', 'uma', 'uns', 'umas',
         'do', 'da', 'dos', 'das', 'no', 'na', 'nos', 'nas',
         'meu', 'minha', 'meus', 'minhas', 'teu', 'tua',
         'seu', 'sua', 'seus', 'suas',
         'ele', 'ela', 'eles', 'elas', 'eu', 'tu',
         'me', 'te', 'se', 'lhe', 'lhes', 'nos', 'vos',
-        # prépositions / conjonctions / relatifs
+        # prepositions / conjunctions / relatives
         'de', 'em', 'por', 'para', 'com', 'sem', 'sob',
         'sobre', 'entre', 'ate', 'até', 'e', 'ou', 'mas',
         'que', 'se', 'como', 'quando', 'onde', 'porque',
@@ -259,13 +260,13 @@ _FUNC_WORDS: FrozenSet[str] = load_wordlist(
 
 
 def _link_key(cons: str) -> str:
-    """Consonne liée : forme sonorisée si /s/, telle quelle sinon."""
+    """Linked consonant: voiced form if /s/, unchanged otherwise."""
     return _LINK_VOICING.get(cons, cons)
 
 
 # ===========================================================================
-# 2. Découpage du texte (miroir frais des conventions de g2p_pt :
-#    phrase [.!?;:]+ → '|', virgule → ' ', mots
+# 2. Text splitting (fresh mirror of the conventions of g2p_pt:
+#    sentence [.!?;:]+ → '|', comma → ' ', words
 #    [A-Za-zÁÀÂÃÇÉÊÍÓÔÕÚáàâãçéêíóôõú]+)
 # ===========================================================================
 
@@ -277,25 +278,25 @@ _GAP_COMMA = re.compile(r'[,–—]')
 
 
 def _norm(text: str) -> str:
-    """NFC, apostrophes typographiques, strip (miroir minimal)."""
+    """NFC, typographic apostrophes, strip (minimal mirror)."""
     text = unicodedata.normalize('NFC', text or '')
     return text.replace('’', "'").strip()
 
 
 # ===========================================================================
-# 3. Oracle : per-word du g2p actif (identité — lexique du dépôt)
+# 3. Oracle: per-word of the active g2p (identity — repository lexicon)
 # ===========================================================================
 
 def liaison_oracle(word: str, g2p: G2PCallable,
                    _cache: Optional[Dict[str, str]] = None) -> str:
-    """Token SAMPA d'un mot : per-word du g2p actif (lexique →
-    exceptions → règles).
+    """SAMPA token of a word: per-word of the active g2p (lexicon →
+    exceptions → rules).
 
-    Le per-word portugais est adossé au lexique du dépôt et mesuré
-    exact sur clone (« os » → ``oS``, « amigos » → ``a.mi.guS``,
-    « ser » → ``seR``…) : l'oracle est l'identité. La fonction existe
-    pour la symétrie de l'architecture (et le jour où une correction
-    s'imposerait)."""
+    The Portuguese per-word is backed by the repository lexicon and
+    measured exact on a clone (« os » → ``oS``, « amigos » →
+    ``a.mi.guS``, « ser » → ``seR``…): the oracle is the identity.
+    The function exists for the symmetry of the architecture (and
+    for the day a correction is needed)."""
     if _cache is not None:
         cached = _cache.get(word)
         if cached is not None:
@@ -311,12 +312,12 @@ def liaison_oracle(word: str, g2p: G2PCallable,
 
 
 def supports_liaison(lang: str) -> bool:
-    """Le module de sandhi est-il actif pour cette langue ?"""
+    """Is the sandhi module active for this language?"""
     return (lang or '').lower() in LIAISON_LANGS
 
 
 # ===========================================================================
-# 4. Décision commune aux trois modes
+# 4. Decision shared by the three modes
 # ===========================================================================
 
 class _Pair:
@@ -326,17 +327,17 @@ class _Pair:
                  insert: str, tok1: str, tok2: str):
         self.i = i
         self.w1, self.w2 = w1, w2
-        self.kind = kind          # 'link' (encadeamento + sonorisation)
-        self.insert = insert      # consonne liée (sonorisée si /s/)
+        self.kind = kind          # 'link' (encadeamento + voicing)
+        self.insert = insert      # linked consonant (voiced if /s/)
         self.tok1, self.tok2 = tok1, tok2
 
 
 def _decide(w1: str, w2: str, tok1: str,
             tok2: str) -> Optional[Tuple[str, str]]:
-    """(kind, insert) si la paire (W1, W2) porte un encadeamento,
-    sinon None : W2 à initiale vocalique (token) ET dernière syllabe
-    de W1 à finale consonantique simple → ('link', consonne sonorisée
-    si /s/, sinon telle quelle)."""
+    """(kind, insert) if the pair (W1, W2) carries an encadeamento,
+    else None: W2 vowel-initial (token) AND last syllable of W1
+    with a simple consonantal final → ('link', consonant voiced if
+    /s/, unchanged otherwise)."""
     if not tok1 or not tok2:
         return None
     if _starts_with_vowel(tok2):
@@ -347,14 +348,14 @@ def _decide(w1: str, w2: str, tok1: str,
 
 
 def _pair_level(w1: str, decision: Tuple[str, str]) -> int:
-    """Niveau minimal d'application de la règle qui a tiré."""
+    """Minimal level of application of the rule that fired."""
     return (LEVEL_MINIMAL if w1.lower() in _FUNC_WORDS
             else LEVEL_STANDARD)
 
 
 def _decide_level(w1: str, w2: str, tok1: str, tok2: str,
                   level: str = None) -> Optional[Tuple[str, str]]:
-    """Décision v3 FILTRÉE par le niveau de couverture covtl-sandhi."""
+    """v3 decision FILTERED by the covtl-sandhi coverage level."""
     rank = _rank(level)
     decision = _decide(w1, w2, tok1, tok2)
     if decision and _pair_level(w1, decision) <= rank:
@@ -364,20 +365,19 @@ def _decide_level(w1: str, w2: str, tok1: str, tok2: str,
 
 def plan_pairs(text: str, g2p: G2PCallable, level: str = None
                ) -> List[Tuple[List[str], List[Optional[_Pair]]]]:
-    """Plan des paires, PHRASE par PHRASE (miroir du ' | ' du SAMPA).
+    """Plan of the pairs, SENTENCE by SENTENCE (mirror of the ' | '
+    of the SAMPA).
 
-    Retourne une liste de phrases ; chaque phrase est une liste de
-    parties (virgules) ; chaque partie est (mots, paires_par_index) —
-    ``paires[k]`` décrit la paire (mot k, mot k+1) si sandhi, None
-    sinon. Les mots à token vide restent dans la liste mais ne forment
-    jamais de paire ; le dernier slot de chaque partie est None (une
-    virgule ne liaise jamais).
+    Returns a list of sentences; each sentence is a list of parts
+    (commas); each part is (words, pairs_by_index) — ``pairs[k]``
+    describes the pair (word k, word k+1) if sandhi, else None.
+    Words with an empty token stay in the list but never form a
+    pair; the last slot of each part is None (a comma never links).
 
-    ``level`` (covtl-sandhi) : filtre de COUVERTURE monotone —
-    ``None``/``'standard'`` = comportement v3 exact,
-    ``'minimal'`` = encadeamento après mots-outils seuls,
-    ``'careful'`` = standard (aucune règle registre-dépendante
-    en portugais).
+    ``level`` (covtl-sandhi): monotone COVERAGE filter —
+    ``None``/``'standard'`` = exact v3 behavior, ``'minimal'`` =
+    encadeamento after function words only, ``'careful'`` =
+    standard (no register-dependent rule in Portuguese).
     """
     text = _norm(text)
     cache: Dict[str, str] = {}
@@ -410,8 +410,9 @@ def plan_pairs(text: str, g2p: G2PCallable, level: str = None
 
 
 def _word_core(tok: str, pair_out: Optional['_Pair']) -> str:
-    """Émission SAMPA du mot : token amputé de sa consonne finale
-    s'il porte un encadeamento sortant, token intact sinon."""
+    """SAMPA emission of the word: token amputated of its final
+    consonant if it carries an outgoing encadeamento, intact token
+    otherwise."""
     if pair_out is not None:
         split = _split_final_consonant(tok)
         if split:
@@ -422,14 +423,15 @@ def _word_core(tok: str, pair_out: Optional['_Pair']) -> str:
 def _merge_group(words: List[str], toks: List[str],
                  pairs: List[Optional[_Pair]], start: int,
                  end: int) -> str:
-    """Fusion SAMPA d'un groupe de mots chaînés [start, end]
-    (frontières incluses) : reconstruction SEGMENT PAR SEGMENT —
-    chaque mot émet (consonne liée reçue de la paire entrante) +
-    (token amputé/intact), les mots du groupe étant reliés par '.'.
+    """SAMPA merge of a group of chained words [start, end]
+    (boundaries included): SEGMENT BY SEGMENT reconstruction —
+    each word emits (linked consonant received from the incoming
+    pair) + (amputated/intact token), the words of the group being
+    joined by '.'.
 
-    Chaîne « os amigos antigos » : 'o' + '.' + 'Z@.mi' + '.' +
-    'guS'... chaque paire se compose — impossible par décalages
-    d'offsets : l'encadeamento ampute le token gauche."""
+    Chain « os amigos antigos »: 'o' + '.' + 'Z@.mi' + '.' +
+    'guS'... each pair composes — impossible by offset shifts: the
+    encadeamento amputates the left token."""
     pieces: List[str] = []
     for i in range(start, end + 1):
         pin = pairs[i - 1] if i > start else None
@@ -440,22 +442,22 @@ def _merge_group(words: List[str], toks: List[str],
 
 
 # ===========================================================================
-# 5. Mode PRE — réécriture orthographique (avant le g2p)
+# 5. PRE mode — orthographic rewriting (before the g2p)
 # ===========================================================================
 
 def _strip_final_cons_spelling(w1: str) -> Optional[str]:
-    """W1 amputé de sa consonne finale écrite : « os » → « o »,
-    « ser » → « se », « paz » → « pa ». None si l'amputation est sans
-    espoir (mot d'une lettre)."""
+    """W1 amputated of its written final consonant: « os » → « o »,
+    « ser » → « se », « paz » → « pa ». None if the amputation is
+    hopeless (one-letter word)."""
     if len(w1) < 2 or w1[-1].lower() not in 'snrdlzcztbfpmkgqhvx':
         return None
     return w1[:-1]
 
 
 def _add_initial_cons_spelling(w2: str, link: str) -> Optional[str]:
-    """W2 à initiale consonantisée avec la forme LIÉE : « amigos » →
-    « jamigos » (Z=[ʒ] lié codé « j »), « útil » → « rútil » (R
-    migre). None si la clé liée n'a pas d'orthographe."""
+    """W2 with a consonantized initial in the LINKED form: « amigos »
+    → « jamigos » (linked Z=[ʒ] encoded « j »), « útil » → « rútil »
+    (R migrates). None if the linked key has no spelling."""
     if not w2:
         return None
     sp = _LINK_SPELLING.get(link)
@@ -474,19 +476,19 @@ def _keys_match(got: List[str], want: List[str]) -> bool:
 def apply_liaison_pre(text: str, g2p: G2PCallable,
                       warnings: Optional[list] = None,
                       level: str = None) -> str:
-    """Mode ``pre`` : réécrit le TEXTE pour que le g2p non modifié
-    produise le sandhi.
+    """``pre`` mode: rewrites the TEXT so that the unmodified g2p
+    produces the sandhi.
 
-    Encadeamento : W1 amputé (« os » → « o ») et W2 à initiale
-    consonantisée avec la forme liée sonorisée (« amigos » →
-    « jamigos »), chaque réécriture VÉRIFIÉE par aller-retour aux
-    tolérances de réduction vocalique atone près (a/ǝ, e/ǝ, o/u).
-    Un mot partagé par deux paires chaînées compose ses éditions ;
-    l'échec d'un contrôle laisse la CHAÎNE entière sans sandhi
-    (jamais de forme fausse, jamais de mot orphelin).
+    Encadeamento: W1 amputated (« os » → « o ») and W2 with a
+    consonantized initial in the voiced linked form (« amigos » →
+    « jamigos »), each rewriting CHECKED by round-trip up to the
+    atonic vowel reduction tolerances (a/ǝ, e/ǝ, o/u). A word
+    shared by two chained pairs composes its edits; a failed check
+    leaves the WHOLE CHAIN without sandhi (never a wrong form,
+    never an orphan word).
 
-    Retourne le texte réécrit (identique si aucune paire ne trouve
-    son encodage)."""
+    Returns the rewritten text (identical when no pair finds its
+    encoding)."""
     own = warnings is None
     if own:
         warnings = []
@@ -497,7 +499,7 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
 
     spans = [(m.start(), m.end(), m.group(0))
              for m in _WORD_SPLIT.finditer(text)]
-    # 1. décisions par paire (pause → pas de paire)
+    # 1. decisions per pair (pause → no pair)
     decisions: List[Optional[Tuple[str, str]]] = [None] * len(spans)
     for k in range(len(spans) - 1):
         s1, e1, w1 = spans[k]
@@ -509,24 +511,24 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
         tok2 = liaison_oracle(w2, g2p, cache)
         decisions[k] = _decide_level(w1, w2, tok1, tok2, level)
 
-    # 2. orthographe composée GROUPE PAR GROUPE (tout-ou-rien par
-    #    chaîne : si UN mot de la chaîne n'a pas d'encodage, la
-    #    chaîne ENTIÈRE reste sans édition)
+    # 2. composed spelling GROUP BY GROUP (all-or-nothing per
+    #    chain: if ONE word of the chain has no encoding, the
+    #    WHOLE chain stays unedited)
     new_words: List[Optional[str]] = [None] * len(spans)
 
     def _build_word(k: int) -> Optional[str]:
-        """Orthographe réécrite du mot k (None = intact, '' = échec)."""
+        """Rewritten spelling of word k (None = intact, '' = failure)."""
         w = spans[k][2]
         tok = liaison_oracle(w, g2p, cache)
-        pin = decisions[k - 1] if k > 0 else None   # paire entrante
-        pout = decisions[k]                          # paire sortante
+        pin = decisions[k - 1] if k > 0 else None   # incoming pair
+        pout = decisions[k]                          # outgoing pair
         prefix = pin[1] if pin is not None else ''
         amput = ''
         if pout is not None:
             split = _split_final_consonant(tok)
             amput = split[1] if split else ''
         if not prefix and not amput:
-            return None               # mot intact — pas d'édition
+            return None               # intact word — no edit
         out_w: Optional[str] = w
         if prefix:
             out_w = _add_initial_cons_spelling(w, prefix)
@@ -547,8 +549,8 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
             return ''
         if out_w == w:
             return None
-        # aller-retour : g2p(out_w) doit rendre [préfixe] + token
-        # amputé (aux tolérances de réduction atone près)
+        # round-trip: g2p(out_w) must render [prefix] + amputated
+        # token (up to the atonic reduction tolerances)
         want: List[str] = []
         if prefix:
             want.append(prefix)
@@ -561,15 +563,15 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
             return ''
         return out_w
 
-    # groupes = chaînes de paires consécutives (pause = rupture) ;
-    # None = mot sans édition (OK), '' = échec (toute la chaîne
-    # reste sans sandhi)
+    # groups = chains of consecutive pairs (pause = break);
+    # None = word without edit (OK), '' = failure (the whole chain
+    # stays without sandhi)
     k = 0
     while k < len(spans):
         j = k
         while j + 1 < len(spans) and decisions[j] is not None:
             j += 1
-        if j > k:                     # chaîne [k..j] : tout-ou-rien
+        if j > k:                     # chain [k..j]: all-or-nothing
             built = [_build_word(x) for x in range(k, j + 1)]
             if all(b != '' for b in built):
                 for x, b in enumerate(built):
@@ -587,13 +589,12 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
 
 
 # ===========================================================================
-# 6. Modes G2P / POST — fusion au niveau SAMPA
+# 6. G2P / POST modes — merge at the SAMPA level
 # ===========================================================================
 
 def _find_slot(content: str, tok: str, from_pos: int) -> int:
-    """Cherche ``tok`` dans ``content`` comme slot délimité par des
-    séparateurs de mots ('.' ou ' ') à partir de ``from_pos`` ;
-    -1 si absent."""
+    """Search ``tok`` in ``content`` as a slot delimited by word
+    separators ('.' or ' ') from ``from_pos``; -1 if absent."""
     if not tok:
         return -1
     start = from_pos
@@ -614,19 +615,20 @@ def apply_liaison_post(text: str, sampa: str, g2p: G2PCallable,
                        token_view: str = 'base',
                        replace_tokens: bool = False,
                        level: str = None) -> str:
-    """Fusionne les paires de sandhi dans un SAMPA déjà produit.
+    """Merge the sandhi pairs into an already produced SAMPA.
 
     Params
     ------
-    sampa : SAMPA du g2p (monotone) ou du plan expressif (marqueurs
-        « % » et « | » présents).
-    token_view / replace_tokens : symétrie architecturale avec les
-        patchs fr/it/es — en portugais l'oracle est l'identité, les
-        deux vues coïncident ; l'encadeamento étant un DÉPLACEMENT,
-        les deux slots de chaque paire sont toujours réécrits.
+    sampa : SAMPA of the g2p (monotone) or of the expressive plan
+        (« % » and « | » markers present).
+    token_view / replace_tokens: architectural symmetry with the
+        fr/it/es patches — the Portuguese oracle being the
+        identity, the two views coincide; the encadeamento being a
+        DISPLACEMENT, the two slots of each pair are always
+        rewritten.
 
-    Jamais d'insertion à travers une pause (gap ≠ '.' / ' ') ; en cas
-    d'échec d'alignement d'une phrase, elle est retournée inchangée.
+    Never an insertion across a pause (gap ≠ '.' / ' '); when the
+    alignment of a sentence fails, it is returned unchanged.
     """
     own = warnings is None
     if own:
@@ -659,14 +661,15 @@ def apply_liaison_post(text: str, sampa: str, g2p: G2PCallable,
 def _merge_sentence(sent: str, words: List[str],
                     pairs: List[Optional[_Pair]],
                     g2p: G2PCallable) -> Tuple[str, bool]:
-    """Aligne les tokens de la phrase puis reconstruit par SEGMENTS.
+    """Align the tokens of the sentence then reconstruct by
+    SEGMENTS.
 
-    1. alignement séquentiel : chaque mot (token non vide) occupe un
-       slot délimité par '.' / ' ' ; l'alignement doit consommer la
-       phrase exactement (reste vide hors '%').
-    2. reconstruction : les mots consécutifs reliés par une paire
-       forment un GROUPE fusionné par ``_merge_group`` ; les mots
-       hors groupe et les pauses sont recopiés tels quels."""
+    1. sequential alignment: each word (non-empty token) occupies
+       a slot delimited by '.' / ' '; the alignment must consume
+       the sentence exactly (empty remainder outside '%').
+    2. reconstruction: consecutive words joined by a pair form a
+       GROUP merged by ``_merge_group``; the words outside groups
+       and the pauses are copied verbatim."""
     cache: Dict[str, str] = {}
 
     def view(w: str) -> str:
@@ -689,8 +692,8 @@ def _merge_sentence(sent: str, words: List[str],
     if sent[pos:].strip(' %'):
         return sent, False
 
-    # 2. groupes (le séparateur inter-mots du g2p pt est '.') ;
-    #    une paire n'est fusionnée que si le gap est un séparateur
+    # 2. groups (the inter-word separator of the pt g2p is '.');
+    #    a pair is merged only if the gap is a separator
     tok_of = {wi: slots[k] for k, wi in enumerate(token_words)}
     toks = [view(w) for w in words]
     segments: List[Tuple[int, int, str]] = []
@@ -705,7 +708,7 @@ def _merge_sentence(sent: str, words: List[str],
                 break
             gap = sent[tok_of[wi][1]:tok_of[wj][0]]
             if gap not in ('.', ' '):
-                break                    # '%' / '|' / ',' : pause
+                break                    # '%' / '|' / ',': pause
             j += 1
         if j > k:
             group_words = [token_words[x] for x in range(k, j + 1)]
@@ -717,7 +720,7 @@ def _merge_sentence(sent: str, words: List[str],
             segments.append((k, k, sent[tok_of[wi][0]:tok_of[wi][1]]))
         k = j + 1
 
-    # 3. reconstruction : gaps/pauses originaux recopiés
+    # 3. reconstruction: original gaps/pauses copied verbatim
     out = ''
     pos = 0
     for a, b, txt in segments:
@@ -731,13 +734,13 @@ def _merge_sentence(sent: str, words: List[str],
 def liaison_g2p(text: str, g2p: G2PCallable,
                 warnings: Optional[list] = None,
                 level: str = None) -> str:
-    """Mode ``g2p`` : passerelle portugaise consciente du sandhi.
+    """``g2p`` mode: sandhi-aware Portuguese gateway.
 
-    Le g2p de base produit d'abord le SAMPA (bit-identique sans
-    paire), puis les paires sont fusionnées avec les tokens de
-    l'oracle — en portugais l'oracle étant l'identité, la fusion
-    équivaut au déplacement sonorisé, mais la voie architecturale
-    reste celle du patch français."""
+    The base g2p first produces the SAMPA (bit-identical without a
+    pair), then the pairs are merged with the oracle tokens — the
+    Portuguese oracle being the identity, the merge amounts to the
+    voiced displacement, but the architectural path stays that of
+    the French patch."""
     own = warnings is None
     if own:
         warnings = []
@@ -750,21 +753,21 @@ def liaison_g2p(text: str, g2p: G2PCallable,
 
 
 # ===========================================================================
-# 7. API covtl-sandhi — niveaux + decide_pair (Branch B)
+# 7. covtl-sandhi API — levels + decide_pair (Branch B)
 # ===========================================================================
 
 def sandhi_oracle(word: str, g2p: G2PCallable) -> str:
-    """Alias covtl-sandhi de :func:`liaison_oracle` (per-word)."""
+    """covtl-sandhi alias of :func:`liaison_oracle` (per-word)."""
     return liaison_oracle(word, g2p)
 
 
 def decide_pair(w1: str, w2: str, tok1: str, tok2: str,
                 first_in_part: bool = False,
                 level: str = 'standard') -> Optional[Tuple[str, str]]:
-    """Décision bas-niveau d'UNE paire (API ``apply_sandhi`` du
-    package) : ``(nouveau_tok1, nouveau_tok2)`` si sandhi, None sinon.
-    Déplacement avec sonorisation : le slot gauche est amputé,
-    le droit reçoit la clé liée en attaque — ``('os',
+    """Low-level decision for ONE pair (``apply_sandhi`` API of the
+    package): ``(new_tok1, new_tok2)`` if sandhi, else None.
+    Displacement with voicing: the left slot is amputated, the
+    right one receives the linked key in onset — ``('os',
     'a.mi.guS', 'oS', 'a.mi.guS')`` → ``('o', 'Za.mi.guS')``.
     """
     decision = _decide_level(w1, w2, tok1, tok2, level)
@@ -777,16 +780,16 @@ def decide_pair(w1: str, w2: str, tok1: str, tok2: str,
 
 def sandhi_g2p(text: str, g2p: G2PCallable, level: str = 'standard',
                warnings: Optional[list] = None) -> str:
-    """Alias covtl-sandhi de :func:`liaison_g2p` (mode g2p, avec
-    niveau de couverture)."""
+    """covtl-sandhi alias of :func:`liaison_g2p` (g2p mode, with
+    coverage level)."""
     return liaison_g2p(text, g2p, warnings=warnings, level=level)
 
 
 def apply_sandhi_pre(text: str, g2p: G2PCallable,
                      level: str = 'standard',
                      warnings: Optional[list] = None) -> str:
-    """Alias covtl-sandhi de :func:`apply_liaison_pre` (mode pre,
-    avec niveau de couverture)."""
+    """covtl-sandhi alias of :func:`apply_liaison_pre` (pre mode,
+    with coverage level)."""
     return apply_liaison_pre(text, g2p, warnings=warnings, level=level)
 
 
@@ -795,8 +798,8 @@ def apply_sandhi_post(text: str, sampa: str, g2p: G2PCallable,
                       warnings: Optional[list] = None,
                       token_view: str = 'base',
                       replace_tokens: bool = False) -> str:
-    """Alias covtl-sandhi de :func:`apply_liaison_post` (mode post,
-    avec niveau de couverture)."""
+    """covtl-sandhi alias of :func:`apply_liaison_post` (post mode,
+    with coverage level)."""
     return apply_liaison_post(text, sampa, g2p, warnings=warnings,
                               token_view=token_view,
                               replace_tokens=replace_tokens,

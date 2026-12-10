@@ -4,75 +4,80 @@
 """
 liaison_fr.py
 =============
-Patch de liaison française — trois modes en option (``off`` par défaut).
+French liaison patch — three optional modes (``off`` by default).
 
-La liaison est un sandhi inter-mots : la consonne latente finale d'un
-mot (écrite, muette en fin de groupe) se prononce devant un mot à
-initiale vocalique — « faut il » → /fo.til/, « mon ami » →
+Liaison is a cross-word sandhi: the final latent consonant of a word
+(written, mute at the end of a group) is pronounced before a
+vowel-initial word — « faut il » → /fo.til/, « mon ami » →
 /mO~.na.mi/, « les amis » → /le.za.mi/.
 
-Contraintes du patch (respectées et testées sur clone) :
+Patch constraints (respected and tested on a clone):
 
-  * **aucune modification du moteur de synthèse** — le patch vit dans
-    la couche utils (texte/g2p), comme le patch prosody ; le moteur
-    reçoit un SAMPA lié ordinaire (``mO~.na.mi``) qu'il synthétise tel
-    quel (vérifié : les formes liées passent syltraj sans l'effondrement
-    ``V~.V`` — la consonne de liaison s'intercale entre les voyelles) ;
-  * **compatible toutes les langues** — les tables ne s'appliquent
-    qu'à des paires de mots français ; pour tout autre profil le patch
-    est inactif (avertissement + no-op) ;
-  * **compatible avec le patch prosody** (``--expressive``) — la
-    consonne insérée n'est jamais un noyau, donc les indices de noyaux
-    des plans F0 restent alignés ; jamais d'insertion à travers une
-    pause (« % », « | », virgule) ;
-  * **indépendant des commits g2p précédents** — aucun import depuis
-    ``g2p_fr``/``g2p_fr_legacy`` : le g2p actif n'est appelé que par
-    son interface publique ``(text, warnings) -> str`` (profil
-    ``setlang``), mot par mot. Toutes les tables sont fraîches.
+  * **no modification of the synthesis engine** — the patch lives in
+    the utils layer (text/g2p), like the prosody patch; the engine
+    receives an ordinary linked SAMPA (``mO~.na.mi``) that it
+    synthesizes as-is (verified: the linked forms pass syltraj
+    without the ``V~.V`` collapse — the liaison consonant
+    interposes between the vowels);
+  * **compatible with all languages** — the tables only apply to
+    French word pairs; for any other profile the patch is inactive
+    (warning + no-op);
+  * **compatible with the prosody patch** (``--expressive``) — the
+    inserted consonant is never a nucleus, so the nucleus indices of
+    the F0 plans stay aligned; never an insertion across a pause
+    (« % », « | », comma);
+  * **independent of the previous g2p commits** — no import from
+    ``g2p_fr``/``g2p_fr_legacy``: the active g2p is only called
+    through its public interface ``(text, warnings) -> str``
+    (``setlang`` profile), word by word. All the tables are fresh.
 
-Les trois modes (option ``--liaison`` / ``Pipeline(liaison=...)``)
+The three modes (option ``--liaison`` / ``Pipeline(liaison=...)``)
 ----------------------------------------------------------------------
-1. ``pre``  — **avant le g2p** : réécriture du TEXTE orthographique.
-   W1 est remplacé par une orthographe de repli (« faut » → « faute »,
-   « grand » → « grante », « mon » → « monne ») que le g2p NON MODIFIÉ
-   convertit en [pron(W1) + latente] ; W2 reste un mot séparé (chemin
-   lexique/exceptions du g2p). Limites mesurées et acceptées : la
-   consonne atterrit en coda de W1 (pas en attaque de la syllabe
-   suivante), petits décalages de symboles voyelles (``o~``/``O~``,
-   ``e``/``E``) et couverture partielle (pas de repli correct pour
-   « est », « petit », « en », « plus », « vieux », « ces », « plein »,
-   « jamais », « beaucoup »). Mode le plus découplé, le moins fidèle.
-2. ``g2p`` — **dans la couche g2p** (RECOMMANDÉ) : passerelle française
-   consciente de la liaison — le g2p de base est interrogé mot par mot
-   (oracle), les paires liées sont fusionnées au niveau SAMPA avec la
-   consonne en ATTAQUE : « faut il » → ``fo.til``, « mon ami » →
-   ``mO~.na.mi``. L'oracle corrige au passage les per-word du g2p de
-   base sur la classe fermée (« il »→``il`` et non ``i``). Sans paire,
-   la sortie est bit-identique au g2p de base.
-3. ``post`` — **après le g2p** : post-processeur SAMPA pur. Le g2p
-   reste totalement intact ; le patch aligne les tokens mot par mot
-   sur le SAMPA produit (y compris le SAMPA respiré « % » du plan
-   expressif) et insère la consonne latente aux frontières mot-mot.
-   N'insère JAMAIS à travers une pause. Hérite les défauts du g2p de
-   base (ex. « il »→``i`` : « faut il » → ``fo.ti``) — insérer ne peut
-   pas corriger un token.
+1. ``pre``  — **before the g2p**: rewriting of the orthographic
+   TEXT. W1 is replaced by a fallback spelling (« faut » → « faute »,
+   « grand » → « grante », « mon » → « monne ») that the UNMODIFIED
+   g2p converts into [pron(W1) + latent]; W2 stays a separate word
+   (lexical/exceptions path of the g2p). Measured and accepted
+   limits: the consonant lands in the coda of W1 (not in the onset
+   of the following syllable), small vowel-symbol shifts
+   (``o~``/``O~``, ``e``/``E``) and partial coverage (no correct
+   fallback for « est », « petit », « en », « plus », « vieux »,
+   « ces », « plein », « jamais », « beaucoup »). The most decoupled
+   mode, the least faithful.
+2. ``g2p`` — **inside the g2p layer** (RECOMMENDED): liaison-aware
+   French gateway — the base g2p is queried word by word (oracle),
+   the linked pairs are merged at the SAMPA level with the consonant
+   in ONSET position: « faut il » → ``fo.til``, « mon ami » →
+   ``mO~.na.mi``. The oracle incidentally corrects the per-word
+   outputs of the base g2p on the closed class (« il »→``il``
+   instead of ``i``). Without a pair, the output is bit-identical to
+   the base g2p.
+3. ``post`` — **after the g2p**: pure SAMPA post-processor. The g2p
+   stays fully intact; the patch aligns the tokens word by word onto
+   the produced SAMPA (including the breathed SAMPA « % » of the
+   expressive plan) and inserts the latent consonant at word-word
+   boundaries. NEVER inserts across a pause. Inherits the defects
+   of the base g2p (e.g. « il »→``i``: « faut il » → ``fo.ti``) —
+   inserting cannot correct a token.
 
 Invariants
 ----------
-* ``liaison=off`` → sorties bit-identiques au pipeline sans patch ;
-* un mode ne modifie jamais une phrase sans paire de liaison ;
-* insertion uniquement si W1 finit par une voyelle (jamais de double
-  consonne), W2 commence par une voyelle, jamais après « et », jamais
-  devant un *h aspiré* (liste fermée) ni un nom propre (majuscule non
-  initiale de partie), jamais à travers une pause.
+* ``liaison=off`` → outputs bit-identical to the pipeline without
+  the patch;
+* a mode never modifies a sentence without a liaison pair;
+* insertion only if W1 ends in a vowel (never a double consonant),
+  W2 begins with a vowel, never after « et », never before an *h
+  aspiré* (closed list) or a proper noun (non-initial capital),
+  never across a pause.
 
-Références phonologiques (tables fraîches) : P. Delattre, « La liaison
-en français », The French Review 24/4 (1951) ; P. Encrevé, « La
-liaison sans enchaînement », Langue française 58 (1988) ; F. Tranel,
-Aspects of French Phonology, Oxford (2000), ch. liaison. Usage TTS :
-consonne latente = attaque de la syllabe suivante ; dévoisement des
-latentes (/d/→[t] : « grand ami » → /gRa~.ta.mi/) ; « neuf » → /v/
-devant a- (neuf ans /n2.va~/), /f/ ailleurs (neuf heures /n2.f9R/).
+Phonological references (fresh tables): P. Delattre, « La liaison
+en français », The French Review 24/4 (1951); P. Encrevé, « La
+liaison sans enchaînement », Langue française 58 (1988); F. Tranel,
+Aspects of French Phonology, Oxford (2000), liaison chapter. TTS
+usage: latent consonant = onset of the following syllable; devoicing
+of the latents (/d/→[t]: « grand ami » → /gRa~.ta.mi/); « neuf » →
+/v/ before a- (neuf ans /n2.va~/), /f/ elsewhere (neuf heures
+/n2.f9R/).
 """
 
 from __future__ import annotations
@@ -98,8 +103,8 @@ except ImportError:                                    # pragma: no cover
 
 
 def _rank(level) -> int:
-    """Rank effectif : ``None`` = standard (comportement v3 exact,
-    bit-identique au patch 5 langues)."""
+    """Effective rank: ``None`` = standard (exact v3 behavior,
+    bit-identical to the 5-language patch)."""
     return LEVEL_STANDARD if level is None else level_rank(level)
 
 __all__ = [
@@ -113,27 +118,27 @@ __all__ = [
     'plan_pairs',
 ]
 
-#: Modes acceptés par l'option.
+#: Modes accepted by the option.
 LIAISON_MODES: Tuple[str, ...] = ('off', 'pre', 'g2p', 'post')
 
-#: Langues supportées (la liaison est un sandhi du français).
+#: Supported languages (liaison is a French sandhi).
 LIAISON_LANGS: FrozenSet[str] = frozenset({'fr'})
 
 G2PCallable = Callable[..., str]
 
 
 # ===========================================================================
-# 1. Tables phonologiques fraîches
+# 1. Fresh phonological tables
 # ===========================================================================
 
-#: Voyelles orales du SAMPA moteur (clés stables, cf. phonemes + lang sets).
+#: Oral vowels of the engine SAMPA (stable keys, cf. phonemes + lang sets).
 _ORAL_VOWELS = frozenset('aeiouyEO@269')
 
-#: Voyelles nasales émises par le g2p français.
+#: Nasal vowels emitted by the French g2p.
 _NASAL_VOWELS = frozenset(('a~', 'E~', 'O~', '9~', 'o~'))
 
-#: Consonne latente selon la dernière LETTRE écrite de W1 ; dévoisement
-#: standard d→t (« grand ami » → /gRa~.ta.mi/).
+#: Latent consonant according to the last written LETTER of W1;
+#: standard devoicing d→t (« grand ami » → /gRa~.ta.mi/).
 _LATENT_BY_LETTER: Dict[str, str] = {
     't': 't', 'd': 't', 's': 'z', 'x': 'z', 'z': 'z',
     'n': 'n', 'r': 'R', 'p': 'p', 'f': 'f', 'g': 'g',
@@ -141,7 +146,7 @@ _LATENT_BY_LETTER: Dict[str, str] = {
 
 
 def _latent_phone(w1: str, w2: str) -> Optional[str]:
-    """Consonne latente de W1 devant W2 (None = pas de liaison)."""
+    """Latent consonant of W1 before W2 (None = no liaison)."""
     low1, low2 = w1.lower(), w2.lower()
     if low1 == 'neuf':                      # neuf ans /n2.va~/
         return 'v' if low2[:1] in ('a', 'à', 'â') else 'f'
@@ -149,73 +154,73 @@ def _latent_phone(w1: str, w2: str) -> Optional[str]:
     return _LATENT_BY_LETTER.get(last)
 
 
-#: Mots déclencheurs (classe fermée) — la prononciation de W1 (finie
-#: par une voyelle) et l'initiale de W2 (voyelle) filtrent en dessous.
+#: Trigger words (closed class) — the pronunciation of W1 (ending in
+#: a vowel) and the onset of W2 (vowel) filter below.
 _TRIGGERS: FrozenSet[str] = frozenset({
-    # déterminants / possessifs / démonstratifs
+    # determiners / possessives / demonstratives
     'les', 'des', 'ces', 'cet', 'cette', 'mes', 'tes', 'ses', 'nos',
     'vos', 'mon', 'ton', 'son', 'un',
-    # pronoms
+    # pronouns
     'il', 'ils', 'elle', 'elles', 'on', 'en', 'nous', 'vous',
-    # copules, auxiliaires, modaux (3e pers.)
+    # copulas, auxiliaries, modals (3rd pers.)
     'est', 'sont', 'ont', 'avait', 'avaient', 'etait', 'etaient',
     'étais', 'étaient', 'es', 'font', 'vont', 'doit', 'peut', 'veut',
     'faut', 'dit', 'fait', 'vais', "c'est", "n'est", 'est-ce',
-    # adverbes, prépositions, négation, conjonctions liantes
+    # adverbs, prepositions, negation, linking conjunctions
     'très', 'tres', 'trop', 'plus', 'moins', 'bien', 'souvent',
     'pendant', 'quand', 'sans', 'dans', 'chez', 'jamais', 'comment',
     'pas', 'tout', 'tous', 'mais', 'rien', 'combien', 'tres',
     'avant', 'assez', 'vraiment', 'dont',
-    # adjectifs antéposés
+    # preposed adjectives
     'petit', 'grand', 'gros', 'bon', 'mauvais', 'premier', 'dernier',
     'second', 'ancien', 'certain', 'vingt', 'cent', 'plein', 'long',
     'vieux', 'ancienne', 'grande',
-    # numéraux
+    # numerals
     'deux', 'trois', 'six', 'dix', 'neuf', 'beaucoup',
 })
 
-#: Jamais de liaison depuis W1 (« et » — règle classique).
+#: Never a liaison from W1 (« et » — classical rule).
 _BLOCKERS_W1: FrozenSet[str] = frozenset({'et'})
 
-#: Sous-classe MINIMALE des déclencheurs : liaisons OBLIGATOIRES
-#: (catégoriques, exceptionless) — déterminants / possessifs /
-#: démonstratifs, pronoms, copules et auxiliaires être/avoir. Le
-#: reste de ``_TRIGGERS`` (adverbes, prépositions, négation,
-#: adjectifs antéposés, numéraux, verbes pleins/modaux) relève du
-#: niveau STANDARD (liaison facultative courante).
+#: MINIMAL sub-class of the triggers: OBLIGATORY liaisons
+#: (categorical, exceptionless) — determiners / possessives /
+#: demonstratives, pronouns, copulas and être/avoir auxiliaries.
+#: The rest of ``_TRIGGERS`` (adverbs, prepositions, negation,
+#: preposed adjectives, numerals, full/modal verbs) belongs to the
+#: STANDARD level (common optional liaison).
 _TRIGGERS_MINIMAL: FrozenSet[str] = frozenset({
-    # déterminants / possessifs / démonstratifs
+    # determiners / possessives / demonstratives
     'les', 'des', 'ces', 'cet', 'cette', 'mes', 'tes', 'ses', 'nos',
     'vos', 'mon', 'ton', 'son', 'un',
-    # pronoms
+    # pronouns
     'il', 'ils', 'elle', 'elles', 'on', 'en', 'nous', 'vous',
-    # copules / auxiliaires être et avoir (3e pers.)
+    # copulas / être and avoir auxiliaries (3rd pers.)
     'est', 'sont', 'ont', 'avait', 'avaient', 'etait', 'etaient',
     'étais', 'étaient', 'es',
 })
 
-#: Niveau CAREFUL (style soutenu) : liaison après nom/adjectif
-#: PLURIEL — W1 hors ``_TRIGGERS`` finissant par -s/-x (latente /z/)
-#: mais PAS une forme verbale détectable (terminaisons personnelles
-#: -es/-ent/-ez/-ons) : heuristique fermée et documentée, la
-#: frontière nom/verbe n'étant pas marquée à l'écrit. Les
-#: invariables réels (« puis », « toujours ») restent admis —
-#: leur liaison est de fait soutenable (« puis il »).
+#: CAREFUL level (style soutenu): liaison after a PLURAL noun/
+#: adjective — W1 outside ``_TRIGGERS`` ending in -s/-x (latent /z/)
+#: but NOT a detectable verb form (personal endings -es/-ent/-ez/
+#: -ons): closed, documented heuristic, the noun/verb boundary not
+#: being marked in writing. Real invariables (« puis », « toujours »)
+#: stay admitted — their liaison is in fact sustainable
+#: (« puis il »).
 _PLURAL_VERB_ENDINGS: Tuple[str, ...] = ('es', 'ent', 'ez', 'ons')
 
 
 def _plural_candidate(low1: str) -> bool:
-    """W1 (minuscule) = pluriel de nom/adjectif probable (careful)."""
+    """W1 (lowercase) = probable plural noun/adjective (careful)."""
     if len(low1) < 3 or low1[-1:] not in ('s', 'x'):
         return False
     if low1.endswith(_PLURAL_VERB_ENDINGS):
-        return False                     # forme verbale probable
+        return False                     # probable verb form
     return True
 
 
-#: *h aspiré* (liste fermée usuelle) — bloque la liaison sur W2.
-#: Vue éditable : sandhi/data/fr_h_aspire.txt (une entrée par
-#: ligne, commentaires '#', repli = la table embarquée).
+#: *h aspiré* (usual closed list) — blocks the liaison on W2.
+#: Editable view: sandhi/data/fr_h_aspire.txt (one entry per line,
+#: '#' comments, fallback = the embedded table).
 _H_ASPIRE: FrozenSet[str] = load_wordlist(
     'fr_h_aspire.txt', frozenset({
     'héros', 'heros', 'haut', 'hauts', 'haute', 'hautes', 'hauteur',
@@ -224,11 +229,11 @@ _H_ASPIRE: FrozenSet[str] = load_wordlist(
     'hamburger',
 }))
 
-#: Corrections de per-word du g2p de base, nécessaires à la fidélité
-#: de la liaison (mesurées sur clone : « il »→``i``, « est »→``e``,
-#: « petit »→``ti``, « plus »→``py``…). L'oracle les applique aux mots
-#: d'une paire de liaison ; le reste de la phrase garde les tokens du
-#: g2p de base (liaison=off → bit-identique).
+#: Per-word corrections of the base g2p, required for liaison
+#: fidelity (measured on a clone: « il »→``i``, « est »→``e``,
+#: « petit »→``ti``, « plus »→``py``…). The oracle applies them to
+#: the words of a liaison pair; the rest of the sentence keeps the
+#: base g2p tokens (liaison=off → bit-identical).
 _PRON_OVERRIDES: Dict[str, str] = {
     'il': 'il',          # base: 'i'   — /il/
     'ils': 'il',         # base: 'i'   — /il/
@@ -241,43 +246,44 @@ _PRON_OVERRIDES: Dict[str, str] = {
     'second': 's@gO~',   # base: 'zgO~' — /sə.gɔ̃/
     'huit': 'ɥit',       # base: 'ɥi'  — /ɥit/
     'dernier': 'dER.nje',     # base: 'dERn.je'
-    'ancien': 'a~sjE',   # base: 'a~sjE~' (nasale !) — /ɑ̃.sjɛ/
-    'certain': 'sER.tE', # base: 'sERtE~' (nasale !) — /sɛʁ.tɛ/
+    'ancien': 'a~sjE',   # base: 'a~sjE~' (nasal!) — /ɑ̃.sjɛ/
+    'certain': 'sER.tE', # base: 'sERtE~' (nasal!) — /sɛʁ.tɛ/
 }
 
 
 def _pre_entry(low1: str, w2: str
                ) -> Optional[Tuple[str, str]]:
-    """Entrée du mode ``pre`` : (orthographe de repli, token attendu).
+    """Entry of the ``pre`` mode: (fallback spelling, expected token).
 
-    Les entrées non mesurées ou driftées (la base dit autre chose que
-    le token attendu) sont absentes → la paire est signalée et non
-    liée en mode ``pre`` (utiliser g2p/post). Couverture partielle
-    assumée et documentée.
+    Unmeasured or drifted entries (the base says something other
+    than the expected token) are absent → the pair is reported and
+    not linked in ``pre`` mode (use g2p/post). Partial, documented
+    coverage.
     """
     low2 = w2.lower()
     if low1 == 'neuf':
-        # /v/ devant a-, /f/ ailleurs (les deux mesurés)
+        # /v/ before a-, /f/ elsewhere (both measured)
         if low2[:1] in ('a', 'à', 'â'):
             return ('neuve', 'n9v')
         return ('neufe', 'n2f')
     return _PRE_RESPELL.get(low1)
 
 
-#: Orthographes de repli mesurées sur clone : W1' est un mot que le
-#: g2p NON MODIFIÉ convertit exactement en [pron(W1) + latente] ;
-#: « attendu » est le token mesuré pour W1'. W2 reste un mot séparé.
+#: Fallback spellings measured on a clone: W1' is a word that the
+#: UNMODIFIED g2p converts exactly into [pron(W1) + latent];
+#: « attendu » ("expected") is the token measured for W1'. W2 stays
+#: a separate word.
 _PRE_RESPELL: Dict[str, Tuple[str, str]] = {
     'faut':    ('faute', 'fot'),
-    'grand':   ('grante', 'gRa~t'),     # d écrit → t (dévoisement)
+    'grand':   ('grante', 'gRa~t'),     # written d → t (devoicing)
     'avant':   ('avante', 'ava~t'),
     'vous':    ('vouze', 'vuz'),
     'nous':    ('nouze', 'nuz'),
-    'mon':     ('monne', 'mo~n'),       # o~ vs O~ : décalage accepté
+    'mon':     ('monne', 'mo~n'),       # o~ vs O~: accepted shift
     'ton':     ('tonne', 'tOn'),
     'son':     ('sonne', 'sOn'),
     'un':      ('unne', '9~n'),
-    'on':      ('onne', 'o~n'),         # o~ accepté
+    'on':      ('onne', 'o~n'),         # o~ accepted
     'ont':     ('onte', 'o~t'),
     'sont':    ('sonte', 'so~t'),
     'font':    ('fonte', 'fO~t'),
@@ -309,12 +315,12 @@ _PRE_RESPELL: Dict[str, Tuple[str, str]] = {
     'long':    ('longue', 'lO~g'),
     'ancien':  ('ancienne', 'a~sjEn'),
     'certain': ('certaine', 'sER.tEn'),
-    'premier': ('première', 'pR@m.jER'),   # e/E : décalage accepté
+    'premier': ('première', 'pR@m.jER'),   # e/E: accepted shift
     'dernier': ('dernière', 'd@R.ni.ER'),
     'second':  ('seconte', 's@ko~t'),
     'souvent': ('souvente', 'suva~t'),
     'pendant': ('pendante', 'pa~da~t'),
-    'comment': ('commente', 'ko~ma~t'),    # o~ accepté
+    'comment': ('commente', 'ko~ma~t'),    # o~ accepted
     'peut':    ('peute', 'p2t'),
     'veut':    ('veute', 'v2t'),
     'doit':    ('doite', 'dwat'),
@@ -325,9 +331,9 @@ _PRE_RESPELL: Dict[str, Tuple[str, str]] = {
 
 
 # ===========================================================================
-# 2. Découpage du texte (miroir frais des conventions du paquet,
-#    cf. chunking.py / g2p_fr_legacy.py : phrase [.!?;:]+ → '|',
-#    virgule → ' ', mots [A-Za-zÀ-ÿ'’]+)
+# 2. Text splitting (fresh mirror of the package conventions,
+#    cf. chunking.py / g2p_fr_legacy.py: sentence [.!?;:]+ → '|',
+#    comma → ' ', words [A-Za-zÀ-ÿ'’]+)
 # ===========================================================================
 
 _SENT_SPLIT = re.compile(r'[.!?;:]+\s*')
@@ -338,7 +344,7 @@ _GAP_COMMA = re.compile(r'[,–—]')
 
 
 def _norm(text: str) -> str:
-    """NFC, apostrophes typographiques, strip (miroir minimal)."""
+    """NFC, typographic apostrophes, strip (minimal mirror)."""
     text = unicodedata.normalize('NFC', text or '')
     return text.replace('’', "'").strip()
 
@@ -352,13 +358,13 @@ def _first_is_vowel(tok: str) -> bool:
 
 
 # ===========================================================================
-# 3. Oracle : per-word du g2p actif + corrections de classe fermée
+# 3. Oracle: per-word of the active g2p + closed-class corrections
 # ===========================================================================
 
 def liaison_oracle(word: str, g2p: G2PCallable,
                    _cache: Optional[Dict[str, str]] = None) -> str:
-    """Token SAMPA d'un mot : correction du patch si définie, sinon
-    per-word du g2p actif (lexique → exceptions → règles)."""
+    """SAMPA token of a word: patch correction if defined, else
+    per-word of the active g2p (lexicon → exceptions → rules)."""
     if _cache is not None:
         cached = _cache.get(word)
         if cached is not None:
@@ -378,7 +384,7 @@ def liaison_oracle(word: str, g2p: G2PCallable,
 
 def _base_token(word: str, g2p: G2PCallable,
                 cache: Dict[str, str]) -> str:
-    """Token per-word du g2p de base (sans correction)."""
+    """Per-word token of the base g2p (no correction)."""
     low = word.lower()
     if low in cache:
         return cache[low]
@@ -391,12 +397,12 @@ def _base_token(word: str, g2p: G2PCallable,
 
 
 def supports_liaison(lang: str) -> bool:
-    """Le patch de liaison est-il actif pour cette langue ?"""
+    """Is the liaison patch active for this language?"""
     return (lang or '').lower() in LIAISON_LANGS
 
 
 # ===========================================================================
-# 4. Décision commune aux trois modes
+# 4. Decision shared by the three modes
 # ===========================================================================
 
 class _Pair:
@@ -413,17 +419,17 @@ class _Pair:
 def _decide(w1: str, w2: str, tok1: str, tok2: str,
             first_in_part: bool,
             include_plural: bool = False) -> Optional[str]:
-    """Consonne latente si la paire (W1, W2) doit être liée, sinon None.
+    """Latent consonant if the pair (W1, W2) must be linked, else None.
 
-    La latente est la dernière LETTRE écrite de W1, muette dans la
-    prononciation isolée (« ils » /il/ + s latent → « ils ont »
-    /il.zO~/) ; elle n'est PAS insérée si le token la prononce déjà
-    en finale (« sept heures » /sE.t9R/ : lien naturel, pas de
-    double consonne).
+    The latent is the last written LETTER of W1, mute in the
+    isolated pronunciation (« ils » /il/ + latent s → « ils ont »
+    /il.zO~/); it is NOT inserted when the token already pronounces
+    it in final position (« sept heures » /sE.t9R/: natural link,
+    no double consonant).
 
-    ``include_plural`` (niveau ``careful``) étend la classe des
-    déclencheurs aux noms/adjectifs pluriels (-s/-x, hors formes
-    verbales) — liaison de style soutenu : « enfants adorables » →
+    ``include_plural`` (level ``careful``) extends the trigger class
+    to plural nouns/adjectives (-s/-x, outside verb forms) —
+    style-soutenu liaison: « enfants adorables » →
     /A~.fa~.za.dO.rabl/, « idées intéressantes ».
     """
     if not tok1 or not tok2:
@@ -434,45 +440,46 @@ def _decide(w1: str, w2: str, tok1: str, tok2: str,
     if low2 in _H_ASPIRE:
         return None
     if w2[:1].isupper() and not first_in_part:
-        return None                       # nom propre (non initial)
+        return None                       # proper noun (non-initial)
     if low1 not in _TRIGGERS:
         if not (include_plural and _plural_candidate(low1)):
             return None
     if not _first_is_vowel(tok2):
-        return None                       # W2 pas à initiale vocalique
+        return None                       # W2 not vowel-initial
     latent = _latent_phone(w1, w2)
     if not latent:
         return None
     if tok1.endswith(latent):
-        return None                       # déjà prononcée en finale
+        return None                       # already pronounced finally
     return latent
 
 
 def _pair_level(w1: str, latent: str) -> int:
-    """Niveau minimal d'application de la règle qui a tiré."""
+    """Minimal level of application of the rule that fired."""
     low1 = w1.lower()
     if low1 in _TRIGGERS_MINIMAL:
         return LEVEL_MINIMAL
     if low1 in _TRIGGERS:
         return LEVEL_STANDARD
-    return LEVEL_CAREFUL                  # pluriel hors classe fermée
+    return LEVEL_CAREFUL                  # plural outside the closed class
 
 
 def plan_pairs(text: str, g2p: G2PCallable, level: str = None
                ) -> List[Tuple[List[str], List[Optional[_Pair]]]]:
-    """Plan des paires, PHRASE par PHRASE (miroir du ' | ' du SAMPA).
+    """Plan of the pairs, SENTENCE by SENTENCE (mirror of the ' | '
+    of the SAMPA).
 
-    Retourne une liste de phrases ; chaque phrase est une liste de
-    parties (virgules) ; chaque partie est (mots, paires_par_index) —
-    ``paires[k]`` décrit la paire (mot k, mot k+1) si liaison, None
-    sinon. Les mots à token vide restent dans la liste (ils s'alignent
-    avec le SAMPA qui les saute) mais ne forment jamais de paire.
+    Returns a list of sentences; each sentence is a list of parts
+    (commas); each part is (words, pairs_by_index) — ``pairs[k]``
+    describes the pair (word k, word k+1) if liaison, else None.
+    Words with an empty token stay in the list (they align with the
+    SAMPA that skips them) but never form a pair.
 
-    ``level`` (covtl-sandhi) : filtre de COUVERTURE monotone sur la
-    table — ``None``/``'standard'`` = comportement v3 exact,
-    ``'minimal'`` = liaisons obligatoires seules, ``'careful'`` =
-    + style soutenu (noms pluriels). Le niveau ne change JAMAIS la
-    phonologie d'une règle qui tire (cf. ``base.level_rank``).
+    ``level`` (covtl-sandhi): monotone COVERAGE filter on the
+    table — ``None``/``'standard'`` = exact v3 behavior,
+    ``'minimal'`` = obligatory liaisons only, ``'careful'`` =
+    + style soutenu (plural nouns). The level NEVER changes the
+    phonology of a rule that fires (cf. ``base.level_rank``).
     """
     rank = _rank(level)
     include_plural = rank >= LEVEL_CAREFUL
@@ -507,24 +514,25 @@ def plan_pairs(text: str, g2p: G2PCallable, level: str = None
 
 
 def _merge_pair_tokens(tok1: str, latent: str, tok2: str) -> str:
-    """Fusion SAMPA d'une paire : latente en ATTAQUE de W2."""
+    """SAMPA merge of a pair: latent in ONSET of W2."""
     return f'{tok1}.{latent}{tok2}'
 
 
 # ===========================================================================
-# 5. Mode PRE — réécriture orthographique (avant le g2p)
+# 5. PRE mode — orthographic rewriting (before the g2p)
 # ===========================================================================
 
 def apply_liaison_pre(text: str, g2p: G2PCallable,
                       warnings: Optional[list] = None,
                       level: str = None) -> str:
-    """Mode ``pre`` : réécrit le TEXTE pour que le g2p non modifié
-    produise la liaison.
+    """``pre`` mode: rewrites the TEXT so that the unmodified g2p
+    produces the liaison.
 
-    Chaque W1 porteur est remplacé (en place, ponctuation conservée)
-    par son orthographe de repli ``_PRE_RESPELL`` — contrôlée au
-    runtime contre le token attendu. W2 reste un mot séparé. Retourne
-    le texte réécrit (identique si aucune paire ne trouve de repli).
+    Each carrying W1 is replaced (in place, punctuation preserved)
+    by its ``_PRE_RESPELL`` fallback spelling — controlled at
+    runtime against the expected token. W2 stays a separate word.
+    Returns the rewritten text (identical when no pair finds a
+    fallback).
     """
     own = warnings is None
     if own:
@@ -544,9 +552,9 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
         s2, e2, w2 = spans[k + 1]
         gap = text[e1:s2]
         if _GAP_SENT.search(gap) or _GAP_COMMA.search(gap):
-            continue                      # pause de phrase / virgule
-        # w1 est-il le premier mot de sa partie ? (sinon une majuscule
-        # sur w2 = nom propre → pas de liaison)
+            continue                      # sentence pause / comma
+        # is w1 the first word of its part? (else a capital on w2
+        # = proper noun → no liaison)
         if k == 0:
             first_in_part = True
         else:
@@ -584,15 +592,14 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
 
 
 # ===========================================================================
-# 6. Modes G2P / POST — fusion au niveau SAMPA
+# 6. G2P / POST modes — merge at the SAMPA level
 # ===========================================================================
 
 def _find_slot(content: str, tok: str, from_pos: int) -> int:
-    """Cherche ``tok`` dans ``content`` comme slot délimité par des
-    séparateurs de mots ('.' ou ' ') à partir de ``from_pos`` ;
-    -1 si absent. Les points internes du token (frontières de
-    syllabe, ex. 'a.mi') font partie du token et ne créent pas de
-    faux slots."""
+    """Search ``tok`` in ``content`` as a slot delimited by word
+    separators ('.' or ' ') from ``from_pos``; -1 if absent. The
+    internal dots of the token (syllable boundaries, e.g. 'a.mi')
+    are part of the token and do not create false slots."""
     if not tok:
         return -1
     start = from_pos
@@ -613,22 +620,22 @@ def apply_liaison_post(text: str, sampa: str, g2p: G2PCallable,
                        token_view: str = 'base',
                        replace_tokens: bool = False,
                        level: str = None) -> str:
-    """Fusionne les paires de liaison dans un SAMPA déjà produit.
+    """Merge the liaison pairs into an already produced SAMPA.
 
     Params
     ------
-    sampa : SAMPA du g2p (monotone) ou du plan expressif (marqueurs
-        « % » et « | » présents).
-    token_view : ``'base'`` — le SAMPA vient du g2p de base (mode
-        ``post``) ; ``'oracle'`` — il vient de l'oracle du patch (mode
-        ``g2p`` expressif). Ne concerne que l'alignement.
-    replace_tokens : False = insertion seule (mode ``post`` : les
-        tokens du g2p restent intacts) ; True = la paire est réécrite
-        avec les tokens de l'oracle (mode ``g2p`` : latente en attaque
-        + per-word corrigés).
+    sampa : SAMPA of the g2p (monotone) or of the expressive plan
+        (« % » and « | » markers present).
+    token_view : ``'base'`` — the SAMPA comes from the base g2p
+        (``post`` mode); ``'oracle'`` — it comes from the patch
+        oracle (``g2p`` expressive mode). Only affects alignment.
+    replace_tokens : False = insertion only (``post`` mode: the g2p
+        tokens stay intact); True = the pair is rewritten with the
+        oracle tokens (``g2p`` mode: latent in onset + corrected
+        per-word).
 
-    Jamais d'insertion à travers une pause (gap ≠ '.' / ' ') ; en cas
-    d'échec d'alignement d'une phrase, elle est retournée inchangée.
+    Never an insertion across a pause (gap ≠ '.' / ' '); when the
+    alignment of a sentence fails, it is returned unchanged.
     """
     own = warnings is None
     if own:
@@ -645,15 +652,15 @@ def apply_liaison_post(text: str, sampa: str, g2p: G2PCallable,
 
     out_sentences: List[str] = []
     for sent, parts in zip(sentences, planned):
-        # phrase → liste de mots + paires (None aux frontières de
-        # parties : une virgule ne liaise jamais)
+        # sentence → list of words + pairs (None at part boundaries:
+        # a comma never links)
         words: List[str] = []
         pairs: List[Optional[_Pair]] = []
         for p_words, p_pairs in parts:
             words.extend(p_words)
             pairs.extend(p_pairs)
             if p_pairs:
-                pairs[len(pairs) - 1] = pairs[len(pairs) - 1]  # déjà None
+                pairs[len(pairs) - 1] = pairs[len(pairs) - 1]  # already None
         merged, ok = _merge_sentence(
             sent, words, pairs, g2p, token_view, replace_tokens)
         if not ok:
@@ -667,7 +674,7 @@ def _merge_sentence(sent: str, words: List[str],
                     pairs: List[Optional[_Pair]],
                     g2p: G2PCallable, token_view: str,
                     replace_tokens: bool) -> Tuple[str, bool]:
-    """Aligne les tokens de la phrase puis insère les latentes."""
+    """Align the tokens of the sentence then insert the latents."""
     cache: Dict[str, str] = {}
 
     def view(w: str) -> str:
@@ -675,23 +682,23 @@ def _merge_sentence(sent: str, words: List[str],
             return liaison_oracle(w, g2p, cache)
         return _base_token(w, g2p, cache)
 
-    # 1. alignement séquentiel : chaque mot (token non vide) occupe un
-    #    slot délimité par '.' / ' ' dans la phrase SAMPA.
+    # 1. sequential alignment: each word (non-empty token) occupies
+    #    a slot delimited by '.' / ' ' in the SAMPA sentence.
     slot_by_word: Dict[int, Tuple[int, int]] = {}
     pos = 0
     for wi, w in enumerate(words):
         tok = view(w)
         if not tok:
-            continue                      # mot sans token : sauté
+            continue                      # word without token: skipped
         idx = _find_slot(sent, tok, pos)
         if idx < 0:
             return sent, False
         slot_by_word[wi] = (idx, idx + len(tok))
         pos = idx + len(tok)
     if sent[pos:].strip(' %'):
-        return sent, False                # reste non aligné
+        return sent, False                # unaligned remainder
 
-    # 2. insertions (de droite à gauche pour garder les offsets)
+    # 2. insertions (right to left to keep the offsets)
     out = sent
     for k in range(len(words) - 2, -1, -1):
         pair = pairs[k] if k < len(pairs) else None
@@ -703,12 +710,12 @@ def _merge_sentence(sent: str, words: List[str],
             continue
         gap = sent[s1[1]:s2[0]]
         if gap not in ('.', ' '):
-            continue                       # '%' / '|' / virgule : pause
+            continue                       # '%' / '|' / comma: pause
         if replace_tokens:
             repl = _merge_pair_tokens(pair.tok1, pair.latent, pair.tok2)
             out = out[:s1[0]] + repl + out[s2[1]:]
         else:
-            # insertion seule : ' ' (pause nasale) ou '.' → '.' + latente
+            # insertion only: ' ' (nasal pause) or '.' → '.' + latent
             out = out[:s1[1]] + '.' + pair.latent + out[s2[0]:]
     return out, True
 
@@ -716,11 +723,11 @@ def _merge_sentence(sent: str, words: List[str],
 def liaison_g2p(text: str, g2p: G2PCallable,
                 warnings: Optional[list] = None,
                 level: str = None) -> str:
-    """Mode ``g2p`` : passerelle française consciente de la liaison.
+    """``g2p`` mode: liaison-aware French gateway.
 
-    Le g2p de base produit d'abord le SAMPA (bit-identique sans
-    paire), puis les paires sont fusionnées avec les tokens corrigés
-    de l'oracle (``replace_tokens=True``)."""
+    The base g2p first produces the SAMPA (bit-identical without a
+    pair), then the pairs are merged with the corrected oracle
+    tokens (``replace_tokens=True``)."""
     own = warnings is None
     if own:
         warnings = []
@@ -733,22 +740,22 @@ def liaison_g2p(text: str, g2p: G2PCallable,
 
 
 # ===========================================================================
-# 7. API covtl-sandhi — niveaux + decide_pair (Branch B)
+# 7. covtl-sandhi API — levels + decide_pair (Branch B)
 # ===========================================================================
 
 def sandhi_oracle(word: str, g2p: G2PCallable) -> str:
-    """Alias covtl-sandhi de :func:`liaison_oracle` (per-word)."""
+    """covtl-sandhi alias of :func:`liaison_oracle` (per-word)."""
     return liaison_oracle(word, g2p)
 
 
 def decide_pair(w1: str, w2: str, tok1: str, tok2: str,
                 first_in_part: bool = False,
                 level: str = 'standard') -> Optional[Tuple[str, str]]:
-    """Décision bas-niveau d'UNE paire (API ``apply_sandhi`` du
-    package) : ``(nouveau_tok1, nouveau_tok2)`` si sandhi, None sinon.
-    Rank + décision v3 filtrés ; la latente est portée par le
-    slot DROIT, en attaque : ``('faut', 'il', 'fo', 'i')`` →
-    ``('fo', 'ti')`` ; pluriel careful : ``('enfants',
+    """Low-level decision for ONE pair (``apply_sandhi`` API of the
+    package): ``(new_tok1, new_tok2)`` if sandhi, else None.
+    Rank + v3 decision filtered; the latent is carried by the RIGHT
+    slot, in onset: ``('faut', 'il', 'fo', 'i')`` →
+    ``('fo', 'ti')``; careful plural: ``('enfants',
     'adorables', 'A~.fa~', 'a.dO.rabl')`` → ``('A~.fa~',
     'za.dO.rabl')``.
     """
@@ -761,16 +768,16 @@ def decide_pair(w1: str, w2: str, tok1: str, tok2: str,
 
 def sandhi_g2p(text: str, g2p: G2PCallable, level: str = 'standard',
                warnings: Optional[list] = None) -> str:
-    """Alias covtl-sandhi de :func:`liaison_g2p` (mode g2p, avec
-    niveau de couverture)."""
+    """covtl-sandhi alias of :func:`liaison_g2p` (g2p mode, with
+    coverage level)."""
     return liaison_g2p(text, g2p, warnings=warnings, level=level)
 
 
 def apply_sandhi_pre(text: str, g2p: G2PCallable,
                      level: str = 'standard',
                      warnings: Optional[list] = None) -> str:
-    """Alias covtl-sandhi de :func:`apply_liaison_pre` (mode pre,
-    avec niveau de couverture)."""
+    """covtl-sandhi alias of :func:`apply_liaison_pre` (pre mode,
+    with coverage level)."""
     return apply_liaison_pre(text, g2p, warnings=warnings, level=level)
 
 
@@ -779,8 +786,8 @@ def apply_sandhi_post(text: str, sampa: str, g2p: G2PCallable,
                       warnings: Optional[list] = None,
                       token_view: str = 'base',
                       replace_tokens: bool = False) -> str:
-    """Alias covtl-sandhi de :func:`apply_liaison_post` (mode post,
-    avec niveau de couverture)."""
+    """covtl-sandhi alias of :func:`apply_liaison_post` (post mode,
+    with coverage level)."""
     return apply_liaison_post(text, sampa, g2p, warnings=warnings,
                               token_view=token_view,
                               replace_tokens=replace_tokens,

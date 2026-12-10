@@ -4,92 +4,92 @@
 """
 liaison_de.py
 =============
-Module de frontières allemand — **Glottalversatz** (coup de glotte
-avant initiale vocalique), trois modes en option (``off`` par
-défaut). C'est le membre « anti-liaison » du framework : là où le
-français insère une consonne latente et où l'espagnol déplace une
-consonne finale, l'allemand **marque** la frontière de mot.
+German boundary module — **Glottalversatz** (glottal stop before a
+vowel initial), three optional modes (``off`` by default). It is
+the "anti-liaison" member of the framework: where French inserts a
+latent consonant and Spanish moves a final consonant, German
+MARKS the word boundary.
 
-**Glottalversatz (Knacklaut)** : devant un mot lexical à initiale
-vocalique, l'allemand soigné pose un coup de glotte (ré-
-articulation) au lieu d'enchaîner — « ein Apfel » → [aɪn ˈʔapfəl],
-« der alte Mann » → [deːɐ̯ ˈʔaltə ˈman], « ich esse ein Apfel » →
-[ɪç ˈʔɛsə aɪn ˈʔapfəl]. Le g2p de base du dépôt relie TOUS les mots
-adjacents par « . » (coarticulation maximale : ``ajn.a.pf@l`` =
-[aɪ.na.pfəl] — lissé, non standard). Les mots-OUTILS à initiale
-vocalique (ein, und, es, ich, in, auf, auch…) restent enchaînés
-lisses en parole courante (« und auch » → [ʊnt‿aʊx]) : le module
-insère donc la frontière uniquement devant les mots LEXICAUX
-(nom, verbe, adjectif, adverbe — classe fermée d'exemptions).
+**Glottalversatz (Knacklaut)**: before a vowel-initial lexical
+word, careful German sets a glottal stop (re-articulation) instead
+of linking — « ein Apfel » → [aɪn ˈʔapfəl], « der alte Mann » →
+[deːɐ̯ ˈʔaltə ˈman], « ich esse ein Apfel » → [ɪç ˈʔɛsə aɪn
+ˈʔapfəl]. The repository's base g2p joins ALL adjacent words with
+« . » (maximal coarticulation: ``ajn.a.pf@l`` = [aɪ.na.pfəl] —
+smooth, non standard). FUNCTION words with a vowel initial (ein,
+und, es, ich, in, auf, auch…) remain smoothly linked in casual
+speech (« und auch » → [ʊnt‿aʊx]): the module therefore inserts
+the boundary only before LEXICAL words (noun, verb, adjective,
+adverb — closed exemption class).
 
-**Encodage moteur** : le coup de glotte [ʔ] n'est PAS un phonème de
-l'inventaire moteur (``ALL_PHONEME_KEYS`` n'a pas de ``?``). Le
-module l'encode comme **frontière de mot** : remplacer le lien
-syllabique « . » par un espace — l'espace est le séparateur de mots
-natif du SAMPA moteur (le g2p français l'utilise : ``mO~ a.mi``),
-le moteur y produit une ré-articulation (gap inter-mot), réalisation
-standard des frontières glottales dans les systèmes sans phonème
-/ʔ/. Documenté comme contrainte moteur, sans aucune modification du
-moteur.
+**Engine encoding**: the glottal stop [ʔ] is NOT a phoneme of the
+engine inventory (``ALL_PHONEME_KEYS`` has no ``?``). The module
+encodes it as a WORD BOUNDARY: replacing the syllabic link « . »
+with a space — the space is the native word separator of the
+engine SAMPA (the French g2p uses it: ``mO~ a.mi``), where the
+engine produces a re-articulation (inter-word gap), the standard
+realization of glottal boundaries in systems without a /ʔ/
+phoneme. Documented as an engine constraint, with no modification
+of the engine whatsoever.
 
-Contraintes du patch (respectées et testées sur clone) :
+Patch constraints (respected and tested on a clone):
 
-  * **aucune modification du moteur de synthèse** — le patch vit
-    dans la couche utils (texte/g2p), comme les patchs prosody et
-    liaisons fr/it/es/pt ; le moteur reçoit un SAMPA ordinaire ;
-  * **compatible toutes les langues** — les tables ne s'appliquent
-    qu'à des paires de mots allemands ; pour tout autre profil le
-    patch est inactif (avertissement + no-op) ;
-  * **compatible avec le patch prosody** (``--expressive``) et avec
-    les patchs fr/it/es/pt (profils disjoints) : la frontière
-    insérée n'ajoute ni ne retire aucun NOYAU syllabique (elle
-    sépare des consonnes/voyelles existantes), donc la séquence de
-    noyaux des plans F0 reste alignée ; jamais à travers d'une pause
-    (« % », « | », virgule) — et la frontière n'est insérée que là
-    où le g2p avait posé un lien « . » ;
-  * **indépendant des commits g2p précédents** — aucun import depuis
-    ``g2p_de`` : le g2p actif n'est appelé que par son interface
-    publique ``(text, warnings) -> str`` (profil ``setlang``), mot
-    par mot. Toutes les tables sont fraîches.
+  * **no modification of the synthesis engine** — the patch lives
+    in the utils layer (text/g2p), like the prosody and fr/it/es/
+    pt liaison patches; the engine receives an ordinary SAMPA;
+  * **compatible with all languages** — the tables only apply to
+    German word pairs; for any other profile the patch is inactive
+    (warning + no-op);
+  * **compatible with the prosody patch** (``--expressive``) and
+    with the fr/it/es/pt patches (disjoint profiles): the inserted
+    boundary adds or removes NO syllabic NUCLEUS (it separates
+    existing consonants/vowels), so the nucleus sequence of the F0
+    plans stays aligned; never across a pause (« % », « | »,
+    comma) — and the boundary is inserted only where the g2p had
+    put a « . » link;
+  * **independent of the previous g2p commits** — no import from
+    ``g2p_de``: the active g2p is only called through its public
+    interface ``(text, warnings) -> str`` (``setlang`` profile),
+    word by word. All the tables are fresh.
 
-Les trois modes (option ``--liaison`` / ``Pipeline(liaison=...)``)
+The three modes (option ``--liaison`` / ``Pipeline(liaison=...)``)
 ----------------------------------------------------------------------
-1. ``pre``  — **avant le g2p** : AUCUNE graphie allemande ne code le
-   coup de glotte (contrairement au respelling français ou à
-   l'alternance espagnole y→e). Le mode ``pre`` est donc
-   structurellement INACTIF pour l'allemand : no-op + avertissement
-   explicite. C'est le troisième point de la comparaison
-   d'architecture : le mode pre ne peut faire que ce que
-   l'orthographe encode — français (partiel), italien (partiel),
-   espagnol (alternance totale, enlace partiel), portugais
-   (partiel), allemand (rien).
-2. ``g2p`` — **dans la couche g2p** (RECOMMANDÉ) : passerelle
-   allemande consciente des frontières — le g2p de base produit le
-   SAMPA (bit-identique sans paire), le module insère la frontière
-   de mot devant chaque mot lexical à initiale vocalique :
-   « ein Apfel » → ``ajn a.pf@l``. Sans paire, sortie bit-identique.
-3. ``post`` — **après le g2p** : post-processeur SAMPA pur (même
-   édition sur le SAMPA monotone ou le SAMPA respiré « % » du plan
-   expressif). Comme l'oracle allemand est l'identité, g2p et post
-   produisent des sorties identiques — la différence est
-   architecturale (miroir espagnol/portugais).
+1. ``pre``  — **before the g2p**: NO German spelling encodes the
+   glottal stop (unlike the French respelling or the Spanish y→e
+   alternation). The ``pre`` mode is therefore structurally
+   INACTIVE for German: no-op + explicit warning. This is the
+   third point of the architecture comparison: the pre mode can
+   only do what the spelling encodes — French (partial), Italian
+   (partial), Spanish (full alternation, partial enlace),
+   Portuguese (partial), German (nothing).
+2. ``g2p`` — **inside the g2p layer** (RECOMMENDED): boundary-
+   aware German gateway — the base g2p produces the SAMPA
+   (bit-identical without a pair), the module inserts the word
+   boundary before each vowel-initial lexical word: « ein Apfel »
+   → ``ajn a.pf@l``. Without a pair, output bit-identical.
+3. ``post`` — **after the g2p**: pure SAMPA post-processor (same
+   edition on the monotone SAMPA or on the breathed SAMPA « % »
+   of the expressive plan). The German oracle being the identity,
+   g2p and post produce identical outputs — the difference is
+   architectural (mirror of Spanish/Portuguese).
 
 Invariants
 ----------
-* ``liaison=off`` → sorties bit-identiques au pipeline sans patch ;
-* un mode ne modifie jamais une phrase sans mot lexical à initiale
-  vocalique ;
-* frontière uniquement si W2 commence par une voyelle SAMPA ET
-  n'appartient pas à la classe fermée des mots-outils ; jamais à
-  travers une pause.
+* ``liaison=off`` → outputs bit-identical to the pipeline without
+  the patch;
+* a mode never modifies a sentence without a vowel-initial lexical
+  word;
+* boundary only if W2 begins with a SAMPA vowel AND does not
+  belong to the closed class of function words; never across a
+  pause.
 
-Références phonologiques (tables fraîches) : P. Eisenberg, « Grund-
-riss der deutschen Grammatik. Der Laut » (Metzler) ; K. Kohler,
-« Glottal stops and glottal friction in German and other
-languages » (JIPA 1994) — Glottalversatz devant attaque vocalique
-lexicale ; Duden, « Aussprachewörterbuch » (Bd. 6). Usage TTS :
-frontière de mot = ré-articulation (le moteur n'a pas de phonème
-/ʔ/, cf. ``constants.ALL_PHONEME_KEYS``).
+Phonological references (fresh tables): P. Eisenberg, « Grundriss
+der deutschen Grammatik. Der Laut » (Metzler); K. Kohler, «
+Glottal stops and glottal friction in German and other languages
+» (JIPA 1994) — Glottalversatz before a lexical vowel onset;
+Duden, « Aussprachewörterbuch » (Bd. 6). TTS usage: word boundary
+= re-articulation (the engine has no /ʔ/ phoneme, cf.
+``constants.ALL_PHONEME_KEYS``).
 """
 
 from __future__ import annotations
@@ -115,8 +115,8 @@ except ImportError:                                    # pragma: no cover
 
 
 def _rank(level) -> int:
-    """Rank effectif : ``None`` = standard (comportement v3 exact,
-    bit-identique au patch 5 langues)."""
+    """Effective rank: ``None`` = standard (exact v3 behavior,
+    bit-identical to the 5-language patch)."""
     return LEVEL_STANDARD if level is None else level_rank(level)
 
 __all__ = [
@@ -130,53 +130,53 @@ __all__ = [
     'plan_pairs',
 ]
 
-#: Modes acceptés par l'option.
+#: Modes accepted by the option.
 LIAISON_MODES: Tuple[str, ...] = ('off', 'pre', 'g2p', 'post')
 
-#: Langues supportées (le sandhi traité ici est celui de l'allemand).
+#: Supported languages (the sandhi handled here is that of German).
 LIAISON_LANGS: FrozenSet[str] = frozenset({'de'})
 
 G2PCallable = Callable[..., str]
 
 
 # ===========================================================================
-# 1. Tables phonologiques fraîches
+# 1. Fresh phonological tables
 # ===========================================================================
 
-#: Voyelles du SAMPA moteur (test « initiale de token vocalique »).
+#: Vowels of the engine SAMPA (test "vocalic token onset").
 _TOK_VOWELS = frozenset('aeiouyEO269@2')
 
-#: Clés SAMPA multi-caractères.
+#: Multi-character SAMPA keys.
 _TOKEN_PAIRS = ('tS', 'dZ')
 
-#: Mots-OUTILS à initiale vocalique (classe fermée) : enchaînement
-#: lisse en parole courante — PAS de coup de glotte devant eux.
-#: Articles/déterminants (ein-), pronoms (personnels, possessifs),
-#: conjonctions, prépositions et particules courantes. Les mots
-#: LEXICAUX (nom, verbe, adjectif, adverbe) prennent la frontière.
-#: Vue éditable : sandhi/data/de_glottal_exempt.txt (repli =
-#: la table embarquée).
+#: FUNCTION words with a vowel initial (closed class): smooth
+#: linking in casual speech — NO glottal stop before them.
+#: Articles/determiners (ein-), pronouns (personal, possessive),
+#: conjunctions, prepositions and common particles. LEXICAL words
+#: (noun, verb, adjective, adverb) take the boundary. Editable
+#: view: sandhi/data/de_glottal_exempt.txt (fallback = the
+#: embedded table).
 _GLOTTAL_EXEMPT: FrozenSet[str] = load_wordlist(
     'de_glottal_exempt.txt', frozenset({
-    # articles / déterminants
+    # articles / determiners
     'ein', 'eine', 'einen', 'einem', 'einer', 'eines',
-    # pronoms personnels et possessifs
+    # personal and possessive pronouns
     'ich', 'er', 'es', 'ihn', 'ihm', 'ihnen', 'ihr', 'ihre',
     'ihren', 'ihrem', 'ihres', 'euch', 'euer', 'uns',
-    # conjonctions
+    # conjunctions
     'und', 'oder', 'aber', 'ob',
-    # prépositions
+    # prepositions
     'in', 'im', 'an', 'am', 'auf', 'aus', 'über', 'unter', 'ohne',
-    # particules
+    # particles
     'auch',
 }))
 
-#: Déterminants / articles (classe fermée) : la frontière glottale
-#: devant le NOM qui suit l'article est le cœur catégorique du
-#: Glottalversatz → niveau MINIMAL (« ein Apfel », « das ist
-#: ein Ei »). Devant tout autre mot lexical à initiale vocalique :
-#: STANDARD. ``careful`` = hyperarticulation : la frontière
-#: s'applique aussi devant les mots-outils (plus d'exemption).
+#: Determiners / articles (closed class): the glottal boundary
+#: before the NOUN following the article is the categorical core
+#: of the Glottalversatz → MINIMAL level (« ein Apfel », « das ist
+#: ein Ei »). Before any other vowel-initial lexical word:
+#: STANDARD. ``careful`` = hyperarticulation: the boundary also
+#: applies before function words (no more exemption).
 _DETERMINERS: FrozenSet[str] = frozenset({
     'der', 'die', 'das', 'den', 'dem', 'des',
     'ein', 'eine', 'einen', 'einem', 'einer', 'eines',
@@ -189,7 +189,7 @@ _DETERMINERS: FrozenSet[str] = frozenset({
 
 
 def _starts_with_vowel(tok2: str) -> bool:
-    """W2 commence par une voyelle SAMPA (attaque vocalique)."""
+    """W2 begins with a SAMPA vowel (vocalic onset)."""
     if not tok2:
         return False
     first = _token_keys(tok2.split('.')[0])
@@ -197,7 +197,7 @@ def _starts_with_vowel(tok2: str) -> bool:
 
 
 def _token_keys(tok: str) -> List[str]:
-    """Token connecté → liste de clés (affriquées 'tS'/'dZ' gardées)."""
+    """Connected token → list of keys (affricates 'tS'/'dZ' kept)."""
     keys: List[str] = []
     for group in tok.split('.'):
         i = 0
@@ -213,8 +213,8 @@ def _token_keys(tok: str) -> List[str]:
 
 
 # ===========================================================================
-# 2. Découpage du texte (miroir frais des conventions de g2p_de :
-#    phrase [.!?;:]+ → '|', virgule → ' ', mots [A-Za-zÄÖÜäöüß]+)
+# 2. Text splitting (fresh mirror of the conventions of g2p_de:
+#    sentence [.!?;:]+ → '|', comma → ' ', words [A-Za-zÄÖÜäöüß]+)
 # ===========================================================================
 
 _SENT_SPLIT = re.compile(r'[.!?;:]+\s*')
@@ -225,21 +225,22 @@ _GAP_COMMA = re.compile(r'[,–—]')
 
 
 def _norm(text: str) -> str:
-    """NFC, apostrophes typographiques, strip (miroir minimal)."""
+    """NFC, typographic apostrophes, strip (minimal mirror)."""
     text = unicodedata.normalize('NFC', text or '')
     return text.replace('’', "'").strip()
 
 
 # ===========================================================================
-# 3. Oracle : per-word du g2p actif (identité)
+# 3. Oracle: per-word of the active g2p (identity)
 # ===========================================================================
 
 def liaison_oracle(word: str, g2p: G2PCallable,
                    _cache: Optional[Dict[str, str]] = None) -> str:
-    """Token SAMPA d'un mot : per-word du g2p actif (lexique →
-    exceptions → règles), mesuré exact sur clone (« ein » → ``ajn``,
-    « Apfel » → ``a.pf@l``, « esse » → ``E.s@``) : l'oracle est
-    l'identité — la symétrie de l'architecture est conservée."""
+    """SAMPA token of a word: per-word of the active g2p (lexicon →
+    exceptions → rules), measured exact on a clone (« ein » →
+    ``ajn``, « Apfel » → ``a.pf@l``, « esse » → ``E.s@``): the
+    oracle is the identity — the symmetry of the architecture is
+    preserved."""
     if _cache is not None:
         cached = _cache.get(word)
         if cached is not None:
@@ -255,12 +256,12 @@ def liaison_oracle(word: str, g2p: G2PCallable,
 
 
 def supports_liaison(lang: str) -> bool:
-    """Le module de sandhi est-il actif pour cette langue ?"""
+    """Is the sandhi module active for this language?"""
     return (lang or '').lower() in LIAISON_LANGS
 
 
 # ===========================================================================
-# 4. Décision commune aux trois modes
+# 4. Decision shared by the three modes
 # ===========================================================================
 
 class _Pair:
@@ -270,21 +271,22 @@ class _Pair:
                  insert: str, tok1: str, tok2: str):
         self.i = i
         self.w1, self.w2 = w1, w2
-        self.kind = kind          # 'glottal' (frontière de mot)
-        self.insert = insert      # ' ' (frontière de mot moteur)
+        self.kind = kind          # 'glottal' (word boundary)
+        self.insert = insert      # ' ' (engine word boundary)
         self.tok1, self.tok2 = tok1, tok2
 
 
 def _decide(w1: str, w2: str, tok1: str, tok2: str,
             include_function_words: bool = False
             ) -> Optional[Tuple[str, str]]:
-    """(kind, insert) si la paire (W1, W2) porte un Glottalversatz,
-    sinon None : W2 à initiale vocalique (token) ET W2 mot LEXICAL
-    (hors classe fermée des mots-outils) → ('glottal', ' ').
+    """(kind, insert) if the pair (W1, W2) carries a
+    Glottalversatz, else None: W2 vowel-initial (token) AND W2 a
+    LEXICAL word (outside the closed class of function words) →
+    ('glottal', ' ').
 
-    ``include_function_words`` (niveau ``careful``,
-    hyperarticulation) : la frontière s'applique aussi devant
-    les mots-outils — l'exemption est levée.
+    ``include_function_words`` (``careful`` level,
+    hyperarticulation): the boundary also applies before function
+    words — the exemption is lifted.
     """
     if not tok1 or not tok2:
         return None
@@ -297,14 +299,14 @@ def _decide(w1: str, w2: str, tok1: str, tok2: str,
 
 
 def _pair_level(w1: str, decision: Tuple[str, str]) -> int:
-    """Niveau minimal d'application de la règle qui a tiré."""
+    """Minimal level of application of the rule that fired."""
     return (LEVEL_MINIMAL if w1.lower() in _DETERMINERS
             else LEVEL_STANDARD)
 
 
 def _decide_level(w1: str, w2: str, tok1: str, tok2: str,
                   level: str = None) -> Optional[Tuple[str, str]]:
-    """Décision v3 FILTRÉE par le niveau de couverture covtl-sandhi."""
+    """v3 decision FILTERED by the covtl-sandhi coverage level."""
     rank = _rank(level)
     decision = _decide(
         w1, w2, tok1, tok2,
@@ -316,18 +318,19 @@ def _decide_level(w1: str, w2: str, tok1: str, tok2: str,
 
 def plan_pairs(text: str, g2p: G2PCallable, level: str = None
                ) -> List[Tuple[List[str], List[Optional[_Pair]]]]:
-    """Plan des paires, PHRASE par PHRASE (miroir du ' | ' du SAMPA).
+    """Plan of the pairs, SENTENCE by SENTENCE (mirror of the ' | '
+    of the SAMPA).
 
-    Retourne une liste de phrases ; chaque phrase est une liste de
-    parties (virgules) ; chaque partie est (mots, paires_par_index) —
-    ``paires[k]`` décrit la paire (mot k, mot k+1) si frontière
-    glottale, None sinon. Le dernier slot de chaque partie est None
-    (une virgule est déjà une frontière).
+    Returns a list of sentences; each sentence is a list of parts
+    (commas); each part is (words, pairs_by_index) — ``pairs[k]``
+    describes the pair (word k, word k+1) if glottal boundary,
+    else None. The last slot of each part is None (a comma is
+    already a boundary).
 
-    ``level`` (covtl-sandhi) : filtre de COUVERTURE monotone —
-    ``None``/``'standard'`` = comportement v3 exact,
-    ``'minimal'`` = frontière après article/déterminant seule,
-    ``'careful'`` = + devant les mots-outils (hyperarticulation).
+    ``level`` (covtl-sandhi): monotone COVERAGE filter —
+    ``None``/``'standard'`` = exact v3 behavior, ``'minimal'`` =
+    boundary after article/determiner only, ``'careful'`` = +
+    before function words (hyperarticulation).
     """
     text = _norm(text)
     cache: Dict[str, str] = {}
@@ -360,21 +363,21 @@ def plan_pairs(text: str, g2p: G2PCallable, level: str = None
 
 
 # ===========================================================================
-# 5. Mode PRE — aucune graphie ne code le coup de glotte
+# 5. PRE mode — no spelling encodes the glottal stop
 # ===========================================================================
 
 def apply_liaison_pre(text: str, g2p: G2PCallable,
                       warnings: Optional[list] = None,
                       level: str = None) -> str:
-    """Mode ``pre`` : INACTIF pour l'allemand (no-op documenté).
+    """``pre`` mode: INACTIVE for German (documented no-op).
 
-    Aucune graphie allemande ne code le Glottalversatz — ni
-    respelling (le coup de glotte n'est pas une lettre), ni
-    alternance (pas d'équivalent de y→e). Le seul encodage disponible
-    est phonétique (frontière de mot dans le SAMPA), ce qui est
-    précisément le travail des modes ``g2p``/``post``. Un
-    avertissement est émis par frontière candidate pour que le mode
-    pre reste observable (et comparable entre langues)."""
+    No German spelling encodes the Glottalversatz — neither a
+    respelling (the glottal stop is not a letter), nor an
+    alternation (no equivalent of y→e). The only encoding available
+    is phonetic (word boundary in the SAMPA), which is precisely
+    the job of the ``g2p``/``post`` modes. A warning is emitted per
+    candidate boundary so that the pre mode stays observable (and
+    comparable across languages)."""
     own = warnings is None
     if own:
         warnings = []
@@ -401,13 +404,12 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
 
 
 # ===========================================================================
-# 6. Modes G2P / POST — insertion de la frontière de mot
+# 6. G2P / POST modes — insertion of the word boundary
 # ===========================================================================
 
 def _find_slot(content: str, tok: str, from_pos: int) -> int:
-    """Cherche ``tok`` dans ``content`` comme slot délimité par des
-    séparateurs de mots ('.' ou ' ') à partir de ``from_pos`` ;
-    -1 si absent."""
+    """Search ``tok`` in ``content`` as a slot delimited by word
+    separators ('.' or ' ') from ``from_pos``; -1 if absent."""
     if not tok:
         return -1
     start = from_pos
@@ -428,18 +430,19 @@ def apply_liaison_post(text: str, sampa: str, g2p: G2PCallable,
                        token_view: str = 'base',
                        replace_tokens: bool = False,
                        level: str = None) -> str:
-    """Insère les frontières glottales dans un SAMPA déjà produit.
+    """Insert the glottal boundaries into an already produced
+    SAMPA.
 
-    Devant le slot d'un mot lexical à initiale vocalique, le lien
-    syllabique « . » du g2p est remplacé par un ESPACE (frontière de
-    mot native du moteur = ré-articulation). Un gap qui n'est pas
-    « . » (espace déjà présent, « % », « | », virgule) est laissé
-    tel quel — jamais d'édition à travers une pause.
+    Before the slot of a vowel-initial lexical word, the syllabic
+    link « . » of the g2p is replaced by a SPACE (native word
+    boundary of the engine = re-articulation). A gap that is not
+    « . » (space already present, « % », « | », comma) is left
+    as-is — never an edition across a pause.
 
-    token_view / replace_tokens : symétrie architecturale avec les
-    patchs fr/it/es/pt — l'oracle allemand étant l'identité, les deux
-    vues coïncident et l'édition (un seul caractère par frontière)
-    ne dépend pas du drapeau.
+    token_view / replace_tokens: architectural symmetry with the
+    fr/it/es/pt patches — the German oracle being the identity,
+    the two views coincide and the edition (a single character per
+    boundary) does not depend on the flag.
     """
     own = warnings is None
     if own:
@@ -472,14 +475,14 @@ def apply_liaison_post(text: str, sampa: str, g2p: G2PCallable,
 def _merge_sentence(sent: str, words: List[str],
                     pairs: List[Optional[_Pair]],
                     g2p: G2PCallable) -> Tuple[str, bool]:
-    """Aligne les tokens de la phrase puis remplace les liens '.'
+    """Align the tokens of the sentence then replace the '.' links
 
-    1. alignement séquentiel : chaque mot (token non vide) occupe un
-       slot délimité par '.' / ' ' ; l'alignement doit consommer la
-       phrase exactement (reste vide hors '%').
-    2. frontières : de droite à gauche, le gap '.' devant le slot de
-       chaque mot à frontière glottale devient ' ' (les insertions à
-       droite ne décalent pas les offsets à gauche)."""
+    1. sequential alignment: each word (non-empty token) occupies
+       a slot delimited by '.' / ' '; the alignment must consume
+       the sentence exactly (empty remainder outside '%').
+    2. boundaries: right to left, the '.' gap before the slot of
+       each glottal-boundary word becomes ' ' (the insertions on
+       the right do not shift the offsets on the left)."""
     cache: Dict[str, str] = {}
 
     def view(w: str) -> str:
@@ -500,7 +503,7 @@ def _merge_sentence(sent: str, words: List[str],
     if sent[pos:].strip(' %'):
         return sent, False
 
-    # 2. frontières glottales : '.' → ' ' devant le slot du mot droit
+    # 2. glottal boundaries: '.' → ' ' before the right word's slot
     out = sent
     for k in range(len(words) - 2, -1, -1):
         pair = pairs[k] if k < len(pairs) else None
@@ -517,12 +520,12 @@ def _merge_sentence(sent: str, words: List[str],
 def liaison_g2p(text: str, g2p: G2PCallable,
                 warnings: Optional[list] = None,
                 level: str = None) -> str:
-    """Mode ``g2p`` : passerelle allemande consciente des frontières.
+    """``g2p`` mode: boundary-aware German gateway.
 
-    Le g2p de base produit d'abord le SAMPA (bit-identique sans
-    frontière candidate), puis les frontières glottales sont posées
-    (mode post) — l'oracle étant l'identité, la voie architecturale
-    g2p/post du framework aboutit à la même édition."""
+    The base g2p first produces the SAMPA (bit-identical without a
+    candidate boundary), then the glottal boundaries are set (post
+    mode) — the oracle being the identity, the g2p/post
+    architectural paths of the framework reach the same edition."""
     own = warnings is None
     if own:
         warnings = []
@@ -535,21 +538,21 @@ def liaison_g2p(text: str, g2p: G2PCallable,
 
 
 # ===========================================================================
-# 7. API covtl-sandhi — niveaux + decide_pair (Branch B)
+# 7. covtl-sandhi API — levels + decide_pair (Branch B)
 # ===========================================================================
 
 def sandhi_oracle(word: str, g2p: G2PCallable) -> str:
-    """Alias covtl-sandhi de :func:`liaison_oracle` (per-word)."""
+    """covtl-sandhi alias of :func:`liaison_oracle` (per-word)."""
     return liaison_oracle(word, g2p)
 
 
 def decide_pair(w1: str, w2: str, tok1: str, tok2: str,
                 first_in_part: bool = False,
                 level: str = 'standard') -> Optional[Tuple[str, str]]:
-    """Décision bas-niveau d'UNE paire (API ``apply_sandhi`` du
-    package) : ``(nouveau_tok1, nouveau_tok2)`` si sandhi, None sinon.
-    La frontière glottale est portée par le slot DROIT, comme
-    un ESPACE de tête (frontière de mot native du moteur) :
+    """Low-level decision for ONE pair (``apply_sandhi`` API of the
+    package): ``(new_tok1, new_tok2)`` if sandhi, else None.
+    The glottal boundary is carried by the RIGHT slot, as a
+    leading SPACE (native word boundary of the engine):
     ``('ein', 'a.pf@l')`` → ``('ajn', ' a.pf@l')``.
     """
     decision = _decide_level(w1, w2, tok1, tok2, level)
@@ -559,16 +562,16 @@ def decide_pair(w1: str, w2: str, tok1: str, tok2: str,
 
 def sandhi_g2p(text: str, g2p: G2PCallable, level: str = 'standard',
                warnings: Optional[list] = None) -> str:
-    """Alias covtl-sandhi de :func:`liaison_g2p` (mode g2p, avec
-    niveau de couverture)."""
+    """covtl-sandhi alias of :func:`liaison_g2p` (g2p mode, with
+    coverage level)."""
     return liaison_g2p(text, g2p, warnings=warnings, level=level)
 
 
 def apply_sandhi_pre(text: str, g2p: G2PCallable,
                      level: str = 'standard',
                      warnings: Optional[list] = None) -> str:
-    """Alias covtl-sandhi de :func:`apply_liaison_pre` (mode pre,
-    avec niveau de couverture)."""
+    """covtl-sandhi alias of :func:`apply_liaison_pre` (pre mode,
+    with coverage level)."""
     return apply_liaison_pre(text, g2p, warnings=warnings, level=level)
 
 
@@ -577,8 +580,8 @@ def apply_sandhi_post(text: str, sampa: str, g2p: G2PCallable,
                       warnings: Optional[list] = None,
                       token_view: str = 'base',
                       replace_tokens: bool = False) -> str:
-    """Alias covtl-sandhi de :func:`apply_liaison_post` (mode post,
-    avec niveau de couverture)."""
+    """covtl-sandhi alias of :func:`apply_liaison_post` (post mode,
+    with coverage level)."""
     return apply_liaison_post(text, sampa, g2p, warnings=warnings,
                               token_view=token_view,
                               replace_tokens=replace_tokens,

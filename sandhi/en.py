@@ -4,106 +4,107 @@
 """
 liaison_en.py
 =============
-Module de sandhi anglais — **a→an** + **onset linking** (dont le
-linking-r comme cas particulier), trois modes en option (``off`` par
-défaut), niveaux covtl-sandhi (``off/minimal/standard/careful``).
+English sandhi module — **a→an** + **onset linking** (including
+linking-r as a special case), three optional modes (``off`` by
+default), covtl-sandhi levels (``off/minimal/standard/careful``).
 
-Le sandhi de l'anglais est le miroir exact de deux phénomènes romans
-du package :
+The English sandhi is the exact mirror of two Romance phenomena of
+the package:
 
-* **a→an** (miroir fonctionnel de la consonne latente française) :
-  l'article indéfini « a » prend un /n/ devant mot à initiale
-  vocalique — « a apple » → [əˈnæpl̩] → ``@.na.p@l``. La règle est
-  catégorique ET phonétique : le test porte sur le TOKEN du mot
-  droit (« an hour », « an honest man » : h muet → voyelle → n ;
-  « a one way », « a university » : [w]/[j] initial → PAS de n —
-  mesuré sur clone, le CMUdict gateway rend ``a.w@R``, ``a.n@st``,
-  ``w@n``, ``ju``…). Niveau MINIMAL.
-* **onset linking** (miroir de l'enlace espagnol / du linking
-  français) : la consonne finale de W1, coda de sa dernière syllabe
-  en isolation, devient l'**attaque** de la première syllabe de W2 à
-  initiale vocalique — « far away » → /fəˈɹə.weɪ/ → ``fa.R@.we``
-  (linking-r : le /ɹ/ final du token ``faR`` migre), « turn off » →
-  ``t@R.nOf``, « her own car » → ``h@.Ron.kaR``, « car engine » →
-  ``ka.REn.dZ@n``. Le r britannique non prévocalique étant DÉJÀ dans
-  le token du CMUdict (``faR``), le linking-r n'est pas une règle
-  séparée : c'est l'onset linking sur un token fini par R. Niveau
-  STANDARD. Jamais après voyelle finale (pas d'enlace sans
-  consonne), jamais de glide déplacé, jamais à travers une pause.
+* **a→an** (functional mirror of the French latent consonant): the
+  indefinite article « a » takes an /n/ before a vowel-initial word
+  — « a apple » → [əˈnæpl̩] → ``@.na.p@l``. The rule is categorical
+  AND phonetic: the test bears on the TOKEN of the right word
+  (« an hour », « an honest man »: mute h → vowel → n; « a one
+  way », « a university »: initial [w]/[j] → NO n — measured on a
+  clone, the CMUdict gateway yields ``a.w@R``, ``a.n@st``, ``w@n``,
+  ``ju``…). MINIMAL level.
+* **onset linking** (mirror of the Spanish enlace / of the French
+  liaison): the final consonant of W1, coda of its last syllable in
+  isolation, becomes the **onset** of the first syllable of the
+  vowel-initial W2 — « far away » → /fəˈɹə.weɪ/ → ``fa.R@.we``
+  (linking-r: the final /ɹ/ of the token ``faR`` migrates), « turn
+  off » → ``t@R.nOf``, « her own car » → ``h@.Ron.kaR``, « car
+  engine » → ``ka.REn.dZ@n``. The non-prevocalic British r being
+  ALREADY in the CMUdict token (``faR``), linking-r is not a
+  separate rule: it is onset linking on a token ending in R.
+  STANDARD level. Never after a final vowel (no enlace without a
+  consonant), no displaced glide, never across a pause.
 
-Non traité (documenté) : la **sinalefa**/smoothing (fusion de
-voyelles adjacentes, « go away » → [gə.weɪ]) — elle SUPPRIMERAIT un
-noyau syllabique et désalignerait les plans F0 du patch prosody
-(l'invariant du framework : une clé de liaison n'est jamais un
-noyau) ; l'accent dynamique (CMUdict rend des tokens plats, le
-déplacement d'attaque ne déplace PAS l'accent écrit du mot —
-« far away » garde l'accent sur « way » ✓).
+Not handled (documented): **synalepha**/smoothing (merger of
+adjacent vowels, « go away » → [gə.weɪ]) — it WOULD DELETE a
+syllabic nucleus and misalign the F0 plans of the prosody patch
+(the framework invariant: a linking key is never a nucleus);
+dynamic accent (CMUdict yields flat tokens, moving the onset does
+NOT move the written accent of the word — « far away » keeps the
+accent on « way » ✓).
 
-Contraintes du patch (mêmes que les cinq autres modules) :
+Patch constraints (same as the five other modules):
 
-  * **aucune modification du moteur de synthèse** — le module vit
-    dans la couche utils (texte/g2p), comme les patchs prosody et
-    liaison fr/it/es/pt/de ; le moteur reçoit un SAMPA ordinaire
-    dont les attaque-CV des mots liés (``fa.R@.we``) sont exactement
-    la convention de son propre g2p anglais ;
-  * **compatible toutes les langues** — les tables ne s'appliquent
-    qu'à des paires de mots anglais ; pour tout autre profil le
-    module est inactif ;
-  * **compatible avec le patch prosody** (``--expressive``) : la
-    clé insérée/déplacée est une CONSONNE (jamais un noyau), donc
-    les indices de noyaux des plans F0 restent alignés ; jamais
-    d'insertion à travers une pause (« % », « | », virgule) ;
-  * **indépendant des commits g2p** — aucun import depuis
-    ``vtl_synth.utils.g2p`` : le g2p actif (CMUdict gateway du
-    profil ``en`` par défaut du pipeline) n'est appelé que par son
-    interface publique ``(text, warnings) -> str``, mot par mot.
+  * **no modification of the synthesis engine** — the module lives
+    in the utils layer (text/g2p), like the prosody and fr/it/es/
+    pt/de liaison patches; the engine receives an ordinary SAMPA
+    whose CV onsets of the linked words (``fa.R@.we``) are exactly
+    the convention of its own English g2p;
+  * **compatible with all languages** — the tables only apply to
+    English word pairs; for any other profile the module is
+    inactive;
+  * **compatible with the prosody patch** (``--expressive``): the
+    inserted/moved key is a CONSONANT (never a nucleus), so the
+    nucleus indices of the F0 plans stay aligned; never an
+    insertion across a pause (« % », « | », comma);
+  * **independent of the g2p commits** — no import from
+    ``vtl_synth.utils.g2p``: the active g2p (CMUdict gateway of the
+    pipeline's default ``en`` profile) is only called through its
+    public interface ``(text, warnings) -> str``, word by word.
 
-Les trois modes (option historique ``--liaison`` / covtl-sandhi
+The three modes (historical option ``--liaison`` / covtl-sandhi
 ``--sandhi-mode``)
 ----------------------------------------------------------------------
-1. ``pre``  — **avant le g2p** : réécriture du TEXTE orthographique.
-   a→an devient sa graphie réelle (« a apple » → « an apple », le
-   g2p non modifié connaît déjà « an »), contrôlée par aller-retour.
-   L'onset linking n'a AUCUNE graphie (le r de « far » est écrit,
-   le déplacement est phonétique) → avertissement par paire, miroir
-   de l'allemand ; utiliser g2p/post.
-2. ``g2p`` — **dans la couche g2p** (RECOMMANDÉ) : passerelle
-   anglaise consciente du sandhi — le g2p de base est interrogé mot
-   par mot (oracle = identité, le per-word CMUdict est mesuré exact
-   sur clone : « a » → ``@``, « an » → ``an``, « far » → ``faR``,
-   « away » → ``@.we``), les paires sont fusionnées au niveau SAMPA :
-   « a apple » → ``@.na.p@l``, « far away » → ``fa.R@.we``. Sans
-   paire, sortie bit-identique au g2p.
-3. ``post`` — **après le g2p** : post-processeur SAMPA pur. Le g2p
-   reste totalement intact ; le module aligne les tokens mot par mot
-   sur le SAMPA produit (y compris le SAMPA respiré « % » du plan
-   expressif) et insère/déplace aux frontières mot-mot. L'oracle
-   étant l'identité, g2p et post produisent des sorties identiques —
-   la différence est architecturale (miroir es/it).
+1. ``pre``  — **before the g2p**: rewriting of the orthographic
+   TEXT. a→an becomes its real spelling (« a apple » → « an
+   apple », the unmodified g2p already knows « an »), controlled by
+   round-trip. Onset linking has NO spelling (the r of « far » is
+   written, the displacement is phonetic) → per-pair warning,
+   mirror of the German module; use g2p/post.
+2. ``g2p`` — **inside the g2p layer** (RECOMMENDED): sandhi-aware
+   English gateway — the base g2p is queried word by word (oracle =
+   identity, the CMUdict per-word is measured exact on a clone:
+   « a » → ``@``, « an » → ``an``, « far » → ``faR``, « away » →
+   ``@.we``), the pairs are merged at the SAMPA level: « a apple »
+   → ``@.na.p@l``, « far away » → ``fa.R@.we``. Without a pair,
+   output bit-identical to the g2p.
+3. ``post`` — **after the g2p**: pure SAMPA post-processor. The g2p
+   stays fully intact; the module aligns the tokens word by word
+   onto the produced SAMPA (including the breathed SAMPA « % » of
+   the expressive plan) and inserts/moves at word-word boundaries.
+   The oracle being the identity, g2p and post produce identical
+   outputs — the difference is architectural (mirror of es/it).
 
 Invariants
 ----------
-* ``sandhi=off`` → sorties bit-identiques au pipeline sans patch ;
-* un mode ne modifie jamais une phrase sans paire de sandhi ;
-* a→an uniquement si W1 est l'article « a » ET W2 à initiale
-  vocalique (token) ; onset linking uniquement si W1 finit par une
-  consonne simple déplaçable et W2 commence par une voyelle ; jamais
-  à travers une pause.
+* ``sandhi=off`` → outputs bit-identical to the pipeline without
+  the patch;
+* a mode never modifies a sentence without a sandhi pair;
+* a→an only if W1 is the article « a » AND W2 vowel-initial
+  (token); onset linking only if W1 ends in a single movable
+  consonant and W2 begins with a vowel; never across a pause.
 
-Niveaux covtl-sandhi
---------------------
-* ``minimal`` : a→an seul (catégorique, exceptionless) ;
-* ``standard`` : + onset linking / linking-r (productif) ;
-* ``careful`` : = standard — l'anglais du CMUdict gateway n'a pas de
-  règle registre-dépendante fiable au niveau token (documenté
-  honnêtement, jamais silencieusement).
+covtl-sandhi levels
+-------------------
+* ``minimal``: a→an alone (categorical, exceptionless);
+* ``standard``: + onset linking / linking-r (productive);
+* ``careful``: = standard — the English of the CMUdict gateway has
+  no reliable register-dependent rule at token level (documented
+  honestly, never silently).
 
-Références phonologiques : J. Wells, « Longman Pronunciation
-Dictionary » (3e éd., 2008) — linking-r, article a/an ; P. Roach,
-« English Phonetics and Phonology » (CUP, 4e éd. 2009), ch. liaison ;
-CMUdict 0.7b (conventions SAMPA du dépôt). Usage TTS : la clé liée
-est l'attaque de la syllabe suivante, miroir de la convention du
-g2p espagnol/portugais du dépôt.
+Phonological references: J. Wells, « Longman Pronunciation
+Dictionary » (3rd ed., 2008) — linking-r, a/an article; P. Roach,
+« English Phonetics and Phonology » (CUP, 4th ed. 2009), liaison
+chapter; CMUdict 0.7b (SAMPA conventions of the repository). TTS
+usage: the linked key is the onset of the following syllable,
+mirror of the convention of the repository's Spanish/Portuguese
+g2p.
 """
 
 from __future__ import annotations
@@ -129,8 +130,8 @@ except ImportError:                                    # pragma: no cover
 
 
 def _rank(level) -> int:
-    """Rank effectif : ``None`` = standard (couverture complète des
-    deux règles — l'anglais n'existait pas en v3, tout est neuf)."""
+    """Effective rank: ``None`` = standard (full coverage of the
+    two rules — English did not exist in v3, everything is new)."""
     return LEVEL_STANDARD if level is None else level_rank(level)
 
 __all__ = [
@@ -144,37 +145,37 @@ __all__ = [
     'plan_pairs',
 ]
 
-#: Modes acceptés par l'option.
+#: Modes accepted by the option.
 LIAISON_MODES: Tuple[str, ...] = ('off', 'pre', 'g2p', 'post')
 
-#: Langues supportées (le sandhi traité ici est celui de l'anglais).
+#: Supported languages (the sandhi handled here is that of English).
 LIAISON_LANGS: FrozenSet[str] = frozenset({'en'})
 
 G2PCallable = Callable[..., str]
 
 
 # ===========================================================================
-# 1. Tables phonologiques fraîches (mesurées sur clone : CMUdict
-#    gateway du profil 'en' — 'a'→'@', 'an'→'an', 'far'→'faR',
+# 1. Fresh phonological tables (measured on a clone: CMUdict
+#    gateway of the 'en' profile — 'a'→'@', 'an'→'an', 'far'→'faR',
 #    'away'→'@.we', 'apple'→'a.p@l', 'hour'→'a.w@R', 'one'→'w@n')
 # ===========================================================================
 
-#: Voyelles du SAMPA moteur (test « initiale de token vocalique »).
+#: Vowels of the engine SAMPA (test "vocalic token onset").
 _TOK_VOWELS = frozenset('aeiouyEO269@2')
 
-#: Clés SAMPA multi-caractères (l'onset linking déplace une clé
-#: ENTIÈRE : jamais séparer tS/dZ).
+#: Multi-character SAMPA keys (onset linking moves a WHOLE key:
+#: never split tS/dZ).
 _TOKEN_PAIRS = ('tS', 'dZ')
 
-#: a→an : (graphie réelle, token attendu mesuré). Le g2p de base
-#: connaît déjà « an » — l'aller-retour du mode pre le vérifie.
+#: a→an: (real spelling, measured expected token). The base g2p
+#: already knows « an » — the round-trip of the pre mode checks it.
 _AN_RESPELL: Dict[str, Tuple[str, str]] = {
     'a': ('an', 'an'),
 }
 
 
 def _token_keys(tok: str) -> List[str]:
-    """Token connecté → liste de clés (affriquées 'tS'/'dZ' gardées)."""
+    """Connected token → list of keys (affricates 'tS'/'dZ' kept)."""
     keys: List[str] = []
     for group in tok.split('.'):
         i = 0
@@ -190,40 +191,40 @@ def _token_keys(tok: str) -> List[str]:
 
 
 def _split_final_consonant(tok1: str) -> Optional[Tuple[str, str]]:
-    """(reste, consonne) si la dernière syllabe de tok1 finit par une
-    consonne simple déplaçable, None sinon.
+    """(rest, consonant) if the last syllable of tok1 ends in a
+    single movable consonant, else None.
 
-    'faR' → ('fa', 'R') ; 't@Rn' → ('t@R', 'n') ; 'klin' → ('kli',
-    'n'). None si le token finit par une voyelle (rien à déplacer),
-    un glide (j/w), ou si l'amputation laisserait une syllabe sans
-    noyau."""
+    'faR' → ('fa', 'R'); 't@Rn' → ('t@R', 'n'); 'klin' → ('kli',
+    'n'). None if the token ends in a vowel (nothing to move), a
+    glide (j/w), or if the amputation would leave a syllable
+    without a nucleus."""
     if not tok1:
         return None
     last = tok1.split('.')[-1]
     keys = _token_keys(last)
     if len(keys) < 2:
-        return None                        # syllabe à une clé : garde
+        return None                        # one-key syllable: keep
     c = keys[-1]
     if len(c) != 1 or c in ('j', 'w', 'ɥ'):
-        return None                        # glide / clé double : garde
+        return None                        # glide / double key: keep
     if c in _TOK_VOWELS:
-        return None                        # finit par une voyelle
+        return None                        # ends in a vowel
     rest_last = ''.join(keys[:-1])
     if not any(k in _TOK_VOWELS for k in keys[:-1]):
-        return None                        # amputation = syllabe vide
+        return None                        # amputation = empty syllable
     head = tok1.rsplit('.', 1)[0] if '.' in tok1 else ''
     rest = f'{head}.{rest_last}' if head else rest_last
     return rest, c
 
 
 def _starts_with_vowel(tok2: str) -> bool:
-    """W2 commence par une voyelle SAMPA (attaque vocalique).
+    """W2 begins with a SAMPA vowel (vocalic onset).
 
-    Le test est PHONÉTIQUE, pas orthographique : « hour » →
-    ``a.w@R`` (voyelle → an), « one » → ``w@n`` (consonne → a),
-    « university » → glide [j] → a. C'est la force du module
-    anglais : le h muet et les digrammes vocaliques sont déjà
-    résolus par le CMUdict."""
+    The test is PHONETIC, not orthographic: « hour » → ``a.w@R``
+    (vowel → an), « one » → ``w@n`` (consonant → a), « university »
+    → glide [j] → a. This is the strength of the English module:
+    the mute h and the vocalic digraphs are already resolved by the
+    CMUdict."""
     if not tok2:
         return False
     first = _token_keys(tok2.split('.')[0])
@@ -231,9 +232,9 @@ def _starts_with_vowel(tok2: str) -> bool:
 
 
 # ===========================================================================
-# 2. Découpage du texte (miroir des conventions du g2p 'en' :
-#    phrase [.!?;:]+ → '|', virgule → ' ', mots [A-Za-z']+ —
-#    l'apostrophe fait partie du mot : « it's », « don't »)
+# 2. Text splitting (mirror of the conventions of the 'en' g2p:
+#    sentence [.!?;:]+ → '|', comma → ' ', words [A-Za-z']+ —
+#    the apostrophe is part of the word: « it's », « don't »)
 # ===========================================================================
 
 _SENT_SPLIT = re.compile(r'[.!?;:]+\s*')
@@ -244,22 +245,22 @@ _GAP_COMMA = re.compile(r'[,–—]')
 
 
 def _norm(text: str) -> str:
-    """NFC, apostrophes typographiques, strip (miroir minimal)."""
+    """NFC, typographic apostrophes, strip (minimal mirror)."""
     text = unicodedata.normalize('NFC', text or '')
     return text.replace('’', "'").strip()
 
 
 # ===========================================================================
-# 3. Oracle : per-word du g2p actif (identité — CMUdict gateway)
+# 3. Oracle: per-word of the active g2p (identity — CMUdict gateway)
 # ===========================================================================
 
 def liaison_oracle(word: str, g2p: G2PCallable,
                    _cache: Optional[Dict[str, str]] = None) -> str:
-    """Token SAMPA d'un mot : per-word du g2p actif (lexique CMUdict
-    → règles), mesuré exact sur clone (« a » → ``@``, « an » →
-    ``an``, « far » → ``faR``, « apple » → ``a.p@l``) : l'oracle est
-    l'identité. La fonction existe pour la symétrie de l'architecture
-    (et le jour où une correction s'imposerait)."""
+    """SAMPA token of a word: per-word of the active g2p (CMUdict
+    lexicon → rules), measured exact on a clone (« a » → ``@``,
+    « an » → ``an``, « far » → ``faR``, « apple » → ``a.p@l``): the
+    oracle is the identity. The function exists for the symmetry of
+    the architecture (and for the day a correction is needed)."""
     if _cache is not None:
         cached = _cache.get(word)
         if cached is not None:
@@ -275,12 +276,12 @@ def liaison_oracle(word: str, g2p: G2PCallable,
 
 
 def supports_liaison(lang: str) -> bool:
-    """Le module de sandhi est-il actif pour cette langue ?"""
+    """Is the sandhi module active for this language?"""
     return (lang or '').lower() in LIAISON_LANGS
 
 
 # ===========================================================================
-# 4. Décision commune aux trois modes + niveaux covtl-sandhi
+# 4. Decision shared by the three modes + covtl-sandhi levels
 # ===========================================================================
 
 class _Pair:
@@ -291,19 +292,20 @@ class _Pair:
         self.i = i
         self.w1, self.w2 = w1, w2
         self.kind = kind          # 'an' (article) | 'link' (onset)
-        self.insert = insert      # 'n' | consonne déplacée
+        self.insert = insert      # 'n' | moved consonant
         self.tok1, self.tok2 = tok1, tok2
 
 
 def _decide(w1: str, w2: str, tok1: str,
             tok2: str) -> Optional[Tuple[str, str]]:
-    """(kind, insert) si la paire (W1, W2) porte un sandhi, sinon None.
+    """(kind, insert) if the pair (W1, W2) carries a sandhi, else
+    None.
 
-    * W1 = article « a » ET W2 à initiale vocalique (token) →
-      ('an', 'n') — l'alternance catégorique ;
-    * sinon W2 à initiale vocalique ET dernière syllabe de W1 à
-      finale consonantique simple → ('link', consonne) — l'onset
-      linking (linking-r inclus : la consonne est 'R').
+    * W1 = article « a » AND W2 vowel-initial (token) →
+      ('an', 'n') — the categorical alternation;
+    * else W2 vowel-initial AND last syllable of W1 with a simple
+      consonantal final → ('link', consonant) — onset linking
+      (linking-r included: the consonant is 'R').
     """
     if not tok1 or not tok2:
         return None
@@ -317,15 +319,15 @@ def _decide(w1: str, w2: str, tok1: str,
 
 
 def _pair_level(decision: Tuple[str, str]) -> int:
-    """Niveau minimal d'application de la règle qui a tiré."""
+    """Minimal level of application of the rule that fired."""
     if decision[0] == 'an':
-        return LEVEL_MINIMAL               # a→an : catégorique
-    return LEVEL_STANDARD                  # onset linking : productif
+        return LEVEL_MINIMAL               # a→an: categorical
+    return LEVEL_STANDARD                  # onset linking: productive
 
 
 def _decide_level(w1: str, w2: str, tok1: str, tok2: str,
                   level: str = None) -> Optional[Tuple[str, str]]:
-    """Décision FILTRÉE par le niveau de couverture covtl-sandhi."""
+    """Decision FILTERED by the covtl-sandhi coverage level."""
     rank = _rank(level)
     decision = _decide(w1, w2, tok1, tok2)
     if decision and _pair_level(decision) <= rank:
@@ -335,20 +337,20 @@ def _decide_level(w1: str, w2: str, tok1: str, tok2: str,
 
 def plan_pairs(text: str, g2p: G2PCallable, level: str = None
                ) -> List[Tuple[List[str], List[Optional[_Pair]]]]:
-    """Plan des paires, PHRASE par PHRASE (miroir du ' | ' du SAMPA).
+    """Plan of the pairs, SENTENCE by SENTENCE (mirror of the ' | '
+    of the SAMPA).
 
-    Retourne une liste de phrases ; chaque phrase est une liste de
-    parties (virgules) ; chaque partie est (mots, paires_par_index) —
-    ``paires[k]`` décrit la paire (mot k, mot k+1) si sandhi, None
-    sinon. Les mots à token vide restent dans la liste (ils
-    s'alignent avec le SAMPA qui les saute) mais ne forment jamais de
-    paire ; le dernier slot de chaque partie est None (une virgule ne
-    liaise jamais).
+    Returns a list of sentences; each sentence is a list of parts
+    (commas); each part is (words, pairs_by_index) — ``pairs[k]``
+    describes the pair (word k, word k+1) if sandhi, else None.
+    Words with an empty token stay in the list (they align with the
+    SAMPA that skips them) but never form a pair; the last slot of
+    each part is None (a comma never links).
 
-    ``level`` (covtl-sandhi) : filtre de COUVERTURE monotone —
-    ``None``/``'standard'`` = les deux règles, ``'minimal'`` = a→an
-    seul, ``'careful'`` = standard (aucune règle
-    registre-dépendante au niveau token en anglais : documenté).
+    ``level`` (covtl-sandhi): monotone COVERAGE filter —
+    ``None``/``'standard'`` = both rules, ``'minimal'`` = a→an
+    alone, ``'careful'`` = standard (no register-dependent rule at
+    token level in English: documented).
     """
     rank = _rank(level)
     text = _norm(text)
@@ -383,14 +385,15 @@ def plan_pairs(text: str, g2p: G2PCallable, level: str = None
 
 def _merge_pair_tokens(kind: str, tok1: str, insert: str,
                        tok2: str) -> Optional[str]:
-    """Fusion SAMPA d'une paire : la clé est portée par le slot
-    DROIT, en attaque.
+    """SAMPA merge of a pair: the key is carried by the RIGHT slot,
+    in onset.
 
-    * ``'an'`` : ``('@', 'n', 'a.p@l')`` → ``'@.na.p@l'`` (miroir
-      exact de la latente française) ;
-    * ``'link'`` : le slot gauche est AMPUTÉ de sa consonne finale,
-      qui devient l'attaque du droit — ``('faR', 'R', '@.we')`` →
-      ``'fa.R@.we'`` (miroir de l'enlace espagnol).
+    * ``'an'``: ``('@', 'n', 'a.p@l')`` → ``'@.na.p@l'`` (exact
+      mirror of the French latent);
+    * ``'link'``: the left slot is AMPUTATED of its final
+      consonant, which becomes the onset of the right one —
+      ``('faR', 'R', '@.we')`` → ``'fa.R@.we'`` (mirror of the
+      Spanish enlace).
     """
     if kind == 'link':
         split = _split_final_consonant(tok1)
@@ -401,24 +404,24 @@ def _merge_pair_tokens(kind: str, tok1: str, insert: str,
 
 
 # ===========================================================================
-# 5. Mode PRE — réécriture orthographique (avant le g2p)
+# 5. PRE mode — orthographic rewriting (before the g2p)
 # ===========================================================================
 
 def apply_liaison_pre(text: str, g2p: G2PCallable,
                       warnings: Optional[list] = None,
                       level: str = None) -> str:
-    """Mode ``pre`` : réécrit le TEXTE pour que le g2p non modifié
-    produise le sandhi.
+    """``pre`` mode: rewrites the TEXT so that the unmodified g2p
+    produces the sandhi.
 
-    * a→an : W1 (« a ») remplacé par « an », contrôlé au runtime
-      contre le token attendu (mesuré) ;
-    * onset linking : AUCUNE graphie ne code le déplacement (le r de
-      « far » est écrit, l'enchaînement est phonétique) →
-      avertissement par paire, miroir de l'allemand ; utiliser les
-      modes g2p ou post.
+    * a→an: W1 (« a ») replaced by « an », controlled at runtime
+      against the (measured) expected token;
+    * onset linking: NO spelling encodes the displacement (the r of
+      « far » is written, the linking is phonetic) → per-pair
+      warning, mirror of the German module; use the g2p or post
+      modes.
 
-    Retourne le texte réécrit (identique si aucune paire ne trouve
-    son encodage)."""
+    Returns the rewritten text (identical when no pair finds its
+    encoding)."""
     own = warnings is None
     if own:
         warnings = []
@@ -436,7 +439,7 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
         s2, e2, w2 = spans[k + 1]
         gap = text[e1:s2]
         if _GAP_SENT.search(gap) or _GAP_COMMA.search(gap):
-            continue                      # pause de phrase / virgule
+            continue                      # sentence pause / comma
         tok1 = liaison_oracle(w1, g2p, cache)
         tok2 = liaison_oracle(w2, g2p, cache)
         decision = _decide_level(w1, w2, tok1, tok2, level)
@@ -454,7 +457,7 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
                     f"liaison-en pre: repli {respell!r} pour {w1!r} "
                     f"dérivé ({got!r} != {expected!r}) — ignoré")
                 continue
-            edits.append((s1, e1, respell))          # W1 réécrit seul
+            edits.append((s1, e1, respell))          # W1 rewritten alone
         else:
             warnings.append(
                 f"liaison-en pre: aucun encodage orthographique de "
@@ -470,15 +473,15 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
 
 
 # ===========================================================================
-# 6. Modes G2P / POST — fusion au niveau SAMPA
+# 6. G2P / POST modes — merge at the SAMPA level
 # ===========================================================================
 
 def _find_slot(content: str, tok: str, from_pos: int) -> int:
-    """Cherche ``tok`` dans ``content`` comme slot délimité par des
-    séparateurs de mots ('.' ou ' ') à partir de ``from_pos`` ;
-    -1 si absent. Les points internes du token (frontières de
-    syllabe, ex. 'a.p@l') font partie du token et ne créent pas de
-    faux slots."""
+    """Search ``tok`` in ``content`` as a slot delimited by word
+    separators ('.' or ' ') from ``from_pos``; -1 if absent. The
+    internal dots of the token (syllable boundaries, e.g.
+    'a.p@l') are part of the token and do not create false
+    slots."""
     if not tok:
         return -1
     start = from_pos
@@ -499,20 +502,20 @@ def apply_liaison_post(text: str, sampa: str, g2p: G2PCallable,
                        token_view: str = 'base',
                        replace_tokens: bool = False,
                        level: str = None) -> str:
-    """Fusionne les paires de sandhi dans un SAMPA déjà produit.
+    """Merge the sandhi pairs into an already produced SAMPA.
 
     Params
     ------
-    sampa : SAMPA du g2p (monotone) ou du plan expressif (marqueurs
-        « % » et « | » présents).
-    token_view / replace_tokens : symétrie architecturale avec les
-        autres modules — l'oracle anglais étant l'identité, les deux
-        vues coïncident et le remplacement de slots (l'onset linking
-        est un DÉPLACEMENT) ne dépend pas du drapeau : les modes g2p
-        et post produisent des sorties identiques.
+    sampa : SAMPA of the g2p (monotone) or of the expressive plan
+        (« % » and « | » markers present).
+    token_view / replace_tokens: architectural symmetry with the
+        other modules — the English oracle being the identity, the
+        two views coincide and the slot replacement (onset linking
+        is a DISPLACEMENT) does not depend on the flag: the g2p and
+        post modes produce identical outputs.
 
-    Jamais d'insertion à travers une pause (gap ≠ '.' / ' ') ; en cas
-    d'échec d'alignement d'une phrase, elle est retournée inchangée.
+    Never an insertion across a pause (gap ≠ '.' / ' '); when the
+    alignment of a sentence fails, it is returned unchanged.
     """
     own = warnings is None
     if own:
@@ -545,34 +548,34 @@ def apply_liaison_post(text: str, sampa: str, g2p: G2PCallable,
 def _merge_sentence(sent: str, words: List[str],
                     pairs: List[Optional[_Pair]],
                     g2p: G2PCallable) -> Tuple[str, bool]:
-    """Aligne les tokens de la phrase puis insère/déplace."""
+    """Align the tokens of the sentence then insert/move."""
     cache: Dict[str, str] = {}
 
     def view(w: str) -> str:
-        # oracle == per-word du g2p (identité) : les deux vues
-        # coïncident en anglais, la symétrie est conservée
+        # oracle == per-word of the g2p (identity): the two views
+        # coincide in English, the symmetry is preserved
         return liaison_oracle(w, g2p, cache)
 
-    # 1. alignement séquentiel : chaque mot (token non vide) occupe un
-    #    slot délimité par '.' / ' ' dans la phrase SAMPA.
+    # 1. sequential alignment: each word (non-empty token) occupies
+    #    a slot delimited by '.' / ' ' in the SAMPA sentence.
     slot_by_word: Dict[int, Tuple[int, int]] = {}
     pos = 0
     for wi, w in enumerate(words):
         tok = view(w)
         if not tok:
-            continue                      # mot sans token : sauté
+            continue                      # word without token: skipped
         idx = _find_slot(sent, tok, pos)
         if idx < 0:
             return sent, False
         slot_by_word[wi] = (idx, idx + len(tok))
         pos = idx + len(tok)
     if sent[pos:].strip(' %'):
-        return sent, False                # reste non aligné
+        return sent, False                # unaligned remainder
 
-    # 2. fusions (de droite à gauche pour garder les offsets) :
-    #    la paire (W1, W2) est réécrite par le slot fusionné —
-    #    '@'+'a.p@l' → '@.na.p@l' (an), 'faR'+'@.we' → 'fa.R@.we'
-    #    (link). Les paires chaînées restent possibles.
+    # 2. merges (right to left to keep the offsets): the pair
+    #    (W1, W2) is rewritten by the merged slot — '@'+'a.p@l' →
+    #    '@.na.p@l' (an), 'faR'+'@.we' → 'fa.R@.we' (link).
+    #    Chained pairs stay possible.
     out = sent
     for k in range(len(words) - 2, -1, -1):
         pair = pairs[k] if k < len(pairs) else None
@@ -584,7 +587,7 @@ def _merge_sentence(sent: str, words: List[str],
             continue
         gap = sent[s1[1]:s2[0]]
         if gap not in ('.', ' '):
-            continue                       # '%' / '|' / virgule : pause
+            continue                       # '%' / '|' / comma: pause
         repl = _merge_pair_tokens(pair.kind, pair.tok1, pair.insert,
                                   pair.tok2)
         if not repl:
@@ -596,13 +599,13 @@ def _merge_sentence(sent: str, words: List[str],
 def liaison_g2p(text: str, g2p: G2PCallable,
                 warnings: Optional[list] = None,
                 level: str = None) -> str:
-    """Mode ``g2p`` : passerelle anglaise consciente du sandhi.
+    """``g2p`` mode: sandhi-aware English gateway.
 
-    Le g2p de base produit d'abord le SAMPA (bit-identique sans
-    paire), puis les paires sont fusionnées avec les tokens de
-    l'oracle (``replace_tokens=True``) — en anglais l'oracle étant
-    l'identité, la fusion équivaut à l'insertion/déplacement, mais la
-    voie architecturale reste celle du patch français."""
+    The base g2p first produces the SAMPA (bit-identical without a
+    pair), then the pairs are merged with the oracle tokens
+    (``replace_tokens=True``) — the English oracle being the
+    identity, the merge amounts to the insertion/displacement, but
+    the architectural path stays that of the French patch."""
     own = warnings is None
     if own:
         warnings = []
@@ -615,22 +618,22 @@ def liaison_g2p(text: str, g2p: G2PCallable,
 
 
 # ===========================================================================
-# 7. API covtl-sandhi — niveaux + decide_pair (Branch B)
+# 7. covtl-sandhi API — levels + decide_pair (Branch B)
 # ===========================================================================
 
 def sandhi_oracle(word: str, g2p: G2PCallable) -> str:
-    """Alias covtl-sandhi de :func:`liaison_oracle` (per-word)."""
+    """covtl-sandhi alias of :func:`liaison_oracle` (per-word)."""
     return liaison_oracle(word, g2p)
 
 
 def decide_pair(w1: str, w2: str, tok1: str, tok2: str,
                 first_in_part: bool = False,
                 level: str = 'standard') -> Optional[Tuple[str, str]]:
-    """Décision bas-niveau d'UNE paire (API ``apply_sandhi`` du
-    package) : ``(nouveau_tok1, nouveau_tok2)`` si sandhi, None sinon.
-    a→an : le /n/ est porté par le slot DROIT, en attaque —
-    ``('a', 'apple', '@', 'a.p@l')`` → ``('@', 'na.p@l')`` ; onset
-    linking : déplacement — ``('far', 'away', 'faR', '@.we')`` →
+    """Low-level decision for ONE pair (``apply_sandhi`` API of the
+    package): ``(new_tok1, new_tok2)`` if sandhi, else None.
+    a→an: the /n/ is carried by the RIGHT slot, in onset —
+    ``('a', 'apple', '@', 'a.p@l')`` → ``('@', 'na.p@l')``; onset
+    linking: displacement — ``('far', 'away', 'faR', '@.we')`` →
     ``('fa', 'R@.we')``.
     """
     decision = _decide_level(w1, w2, tok1, tok2, level)
@@ -647,16 +650,16 @@ def decide_pair(w1: str, w2: str, tok1: str, tok2: str,
 
 def sandhi_g2p(text: str, g2p: G2PCallable, level: str = 'standard',
                warnings: Optional[list] = None) -> str:
-    """Alias covtl-sandhi de :func:`liaison_g2p` (mode g2p, avec
-    niveau de couverture)."""
+    """covtl-sandhi alias of :func:`liaison_g2p` (g2p mode, with
+    coverage level)."""
     return liaison_g2p(text, g2p, warnings=warnings, level=level)
 
 
 def apply_sandhi_pre(text: str, g2p: G2PCallable,
                      level: str = 'standard',
                      warnings: Optional[list] = None) -> str:
-    """Alias covtl-sandhi de :func:`apply_liaison_pre` (mode pre,
-    avec niveau de couverture)."""
+    """covtl-sandhi alias of :func:`apply_liaison_pre` (pre mode,
+    with coverage level)."""
     return apply_liaison_pre(text, g2p, warnings=warnings, level=level)
 
 
@@ -665,8 +668,8 @@ def apply_sandhi_post(text: str, sampa: str, g2p: G2PCallable,
                       warnings: Optional[list] = None,
                       token_view: str = 'base',
                       replace_tokens: bool = False) -> str:
-    """Alias covtl-sandhi de :func:`apply_liaison_post` (mode post,
-    avec niveau de couverture)."""
+    """covtl-sandhi alias of :func:`apply_liaison_post` (post mode,
+    with coverage level)."""
     return apply_liaison_post(text, sampa, g2p, warnings=warnings,
                               token_view=token_view,
                               replace_tokens=replace_tokens,

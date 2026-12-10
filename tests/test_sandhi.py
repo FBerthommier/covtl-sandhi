@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2026 covtl-sandhi contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 # -*- coding: utf-8 -*-
-"""Tests autonomes du package covtl-sandhi (aucun pipeline requis).
+"""Standalone tests of the covtl-sandhi package (no pipeline required).
 
-Les g2p stubs embarqués portent les tokens MESURÉS des g2p du dépôt
-(lexique Wikipron pour it/es/pt/de, CMUdict pour en, règles+lexique
-pour fr — cf. les docstrings des modules) : les sorties attendues
-sont les formes documentées, pas des artefacts du stub.
+The embedded g2p stubs carry the MEASURED tokens of the
+repository's g2p modules (Wikipron lexicon for it/es/pt/de,
+CMUdict for en, rules+lexicon for fr — cf. the module docstrings):
+the expected outputs are the documented forms, not stub artifacts.
 """
 from __future__ import annotations
 
@@ -35,8 +35,9 @@ from sandhi import de, en, es, fr, it, pt  # noqa: E402
 
 
 def mk_g2p(lex):
-    """g2p stub : split/join par '.', lexique minuscule, ponctuation
-    de fin de mot strippée (miroir du pré-traitement des g2p réels)."""
+    """g2p stub: split/join by '.', lowercase lexicon, word-final
+    punctuation stripped (mirror of the preprocessing of the real
+    g2p modules)."""
     def g2p(text, warnings=None, **kw):
         out = []
         for w in str(text or '').split():
@@ -86,7 +87,7 @@ G2P_PT = mk_g2p({
 G2P_DE = mk_g2p({
     'ein': 'ajn', 'apfel': 'a.pf@l', 'das': 'das', 'ist': 'Ist',
     'ei': 'aj', 'der': 'de:R', 'alte': 'al.t@', 'mutter': 'mU.t@R',
-    'haus': 'ha.s',
+    'haus': 'ha.s', 'ich': 'iC', 'esse': 'E.s@',
 })
 
 
@@ -106,7 +107,7 @@ def test_levels_and_ranks():
 def test_join_words_keys():
     assert join_words_keys(['fo', 'ti']) == 'fo ti'
     assert join_words_keys(['ajn', ' a.pf@l']) == 'ajn a.pf@l'
-    assert join_words_keys(['a', '', 'b']) == 'a b'    # slot absorbé
+    assert join_words_keys(['a', '', 'b']) == 'a b'    # absorbed slot
 
 
 def test_split_final_key():
@@ -115,9 +116,9 @@ def test_split_final_key():
 
 
 def test_load_wordlist_fallback(tmp_path):
-    # data/ du package : le fichier fr_h_aspire.txt existe et doit
-    # remplacer la table embarquée ; un fichier absent retombe sur
-    # le fallback
+    # data/ of the package: the fr_h_aspire.txt file exists and must
+    # replace the embedded table; a missing file falls back on the
+    # fallback
     got = base.load_wordlist('fr_h_aspire.txt',
                              frozenset({'zzz_inconnu'}))
     assert 'hamburger' in got and 'zzz_inconnu' not in got
@@ -153,7 +154,7 @@ def test_gateway_bad_mode():
 
 
 # ===========================================================================
-# FR — niveaux monotones + v3 rétrocompatibilité
+# FR — monotone levels + v3 backward compatibility
 # ===========================================================================
 
 def test_fr_off_identity():
@@ -162,7 +163,7 @@ def test_fr_off_identity():
 
 
 def test_fr_minimal_obligatoire():
-    # déterminant + pronom : catégorique
+    # determiner + pronoun: categorical
     assert fr.liaison_g2p('les amis', G2P_FR, level='minimal') \
         == 'le.za.mi'
     assert fr.liaison_g2p('mon ami', G2P_FR, level='minimal') \
@@ -170,7 +171,7 @@ def test_fr_minimal_obligatoire():
 
 
 def test_fr_minimal_exclut_courante():
-    # « faut » = modal → classe COURANTE (standard), pas minimal
+    # « faut » = modal → COMMON class (standard), not minimal
     assert fr.liaison_g2p('faut il', G2P_FR, level='minimal') == 'fo.i'
     assert fr.liaison_g2p('faut il', G2P_FR, level='standard') == 'fo.til'
 
@@ -182,7 +183,7 @@ def test_fr_v3_none_est_standard():
 
 
 def test_fr_careful_pluriel():
-    # « enfants adorables » : nom pluriel hors _TRIGGERS → careful
+    # « enfants adorables »: plural noun outside _TRIGGERS → careful
     assert fr.liaison_g2p('enfants adorables', G2P_FR,
                           level='standard') == 'A~.fa~.a.dO.rabl'
     assert fr.liaison_g2p('enfants adorables', G2P_FR,
@@ -190,7 +191,7 @@ def test_fr_careful_pluriel():
 
 
 def test_fr_careful_exclut_formes_verbales():
-    # « partent » (verbe, -ent) : jamais liaison, même careful
+    # « partent » (verb, -ent): never a liaison, even careful
     g2p = mk_g2p({'partent': 'paRt', 'encore': 'a~.kOR'})
     assert fr.liaison_g2p('partent encore', g2p, level='careful') \
         == 'paRt.a~.kOR'
@@ -213,7 +214,7 @@ def test_fr_decide_pair():
 
 def test_fr_modes_pre_post():
     assert fr.apply_liaison_pre('faut il', G2P_FR) == 'faute il'
-    # post : insertion seule — hérite le token du g2p de base ('i')
+    # post: insertion only — inherits the base g2p token ('i')
     assert fr.apply_liaison_post('faut il', 'fo.i', G2P_FR,
                                  level='standard') == 'fo.ti'
 
@@ -223,7 +224,7 @@ def test_fr_pas_a_travers_virgule():
                   'encore': 'a~.kOR'})
     out = fr.liaison_g2p('les amis, cherchent encore', g2p,
                          level='careful')
-    # liaison dans la 1re partie, JAMAIS à travers la virgule
+    # liaison in the 1st part, NEVER across the comma
     assert out == 'le.za.mi.SErS.a~.kOR'
 
 
@@ -238,7 +239,7 @@ def test_en_an_minimal():
 
 
 def test_en_an_test_phonetique():
-    # hour → a.w@R (voyelle) : an ; one → w@n (consonne) : pas de n
+    # hour → a.w@R (vowel): an; one → w@n (consonant): no n
     assert en.liaison_g2p('a hour', G2P_EN, level='minimal') \
         == '@.na.w@R'
     assert en.liaison_g2p('a one way', G2P_EN, level='careful') \
@@ -257,7 +258,7 @@ def test_en_onset_linking_standard():
 
 
 def test_en_pas_de_link_apres_voyelle():
-    # the → D@ (fin vocalique) : rien à déplacer
+    # the → D@ (vowel-final): nothing to move
     assert en.liaison_g2p('the end', G2P_EN, level='careful') \
         == 'D@.End'
 
@@ -269,7 +270,7 @@ def test_en_decide_pair_et_pre():
                           level='standard') == ('fa', 'R@.we')
     assert en.apply_liaison_pre('a apple', G2P_EN, level='minimal') \
         == 'an apple'
-    # onset linking : pas de graphie → warning, texte intact
+    # onset linking: no spelling → warning, text intact
     warns: list = []
     out = en.apply_liaison_pre('far away', G2P_EN, level='standard',
                                warnings=warns)
@@ -337,7 +338,7 @@ def test_pt_encadeamento():
         == 'o.Za.mi.guS'
     assert pt.liaison_g2p('os amigos', G2P_PT, level='standard') \
         == 'o.Za.mi.guS'
-    # « mil » n'est pas un mot-outil → standard seulement
+    # « mil » is not a function word → standard only
     assert pt.liaison_g2p('mil amigos', G2P_PT, level='minimal') \
         == 'mil.a.mi.guS'
     assert pt.liaison_g2p('mil amigos', G2P_PT, level='standard') \
@@ -354,7 +355,7 @@ def test_pt_decide_pair():
 # ===========================================================================
 
 def test_de_glottal_levels():
-    # W2 = 'Apfel' après 'ein' (déterminant) : minimal
+    # W2 = 'Apfel' after 'ein' (determiner): minimal
     assert de.liaison_g2p('ein Apfel', G2P_DE, level='minimal') \
         == 'ajn a.pf@l'
     assert de.liaison_g2p('ein Apfel', G2P_DE, level='standard') \
@@ -362,8 +363,8 @@ def test_de_glottal_levels():
 
 
 def test_de_careful_leve_exemption():
-    # standard : frontière devant 'Ei' seul ('ein' est exempté) ;
-    # careful : frontière aussi devant 'ein' (mot-outil)
+    # standard: boundary before 'Ei' only ('ein' is exempt);
+    # careful: boundary also before 'ein' (function word)
     std = de.liaison_g2p('das ist ein Ei', G2P_DE, level='standard')
     care = de.liaison_g2p('das ist ein Ei', G2P_DE, level='careful')
     assert std.count(' ') == 1
@@ -376,7 +377,7 @@ def test_de_decide_pair():
 
 
 # ===========================================================================
-# bas niveau + chemin expressif
+# low level + expressive path
 # ===========================================================================
 
 def test_apply_sandhi_six_langues():
@@ -401,11 +402,11 @@ def test_apply_sandhi_off_and_lengths():
 
 
 def test_expressive_jamais_a_travers_pause():
-    # marqueur de respiration '%' : la paire ne fusionne pas
+    # breathing marker '%': the pair does not merge
     out = apply_sandhi_sampa('fr', 'mon ami', 'mO~.%.a.mi', G2P_FR,
                              'standard', 'g2p')
     assert '%' in out
-    # sans pause : fusion normale
+    # without pause: normal merge
     out = apply_sandhi_sampa('fr', 'mon ami', 'mO~.a.mi', G2P_FR,
                              'standard', 'g2p')
     assert out == 'mO~.na.mi'
@@ -419,7 +420,7 @@ def test_rewrite_text_pre():
 
 
 def test_sans_paire_identite():
-    # phrase sans AUCUNE paire : tous modes/niveaux = g2p de base
+    # sentence without ANY pair: all modes/levels = base g2p
     cases = (
         ('fr', G2P_FR, 'mon cher ami'),
         ('en', G2P_EN, 'the cat'),
@@ -433,3 +434,37 @@ def test_sans_paire_identite():
         for mode in SANDHI_MODES:
             assert apply_sandhi_text(lang, text, g2p, 'careful',
                                      mode) == base_out, (lang, mode)
+
+
+# ===========================================================================
+# 0.1.1 — experimental notes locked as facts (README, nb03/F02)
+# ===========================================================================
+
+def test_en_far_away_levels_and_segment_invariance():
+    # off == minimal exactly; standard only moves the syllable boundary
+    # (segment string invariant); the rule never adds an /r/
+    outs = {lv: en.liaison_g2p('far away', G2P_EN, level=lv)
+            for lv in SANDHI_LEVELS}
+    assert outs['off'] == outs['minimal'] == 'faR.@.we'
+    assert outs['standard'] == outs['careful'] == 'fa.R@.we'
+    assert outs['off'].replace('.', '') == outs['standard'].replace('.', '')
+    # non-rhotic token: nothing to displace -> unchanged at every level
+    for lv in SANDHI_LEVELS:
+        assert en.liaison_g2p('fa away', G2P_EN, level=lv) == 'fa.@.we'
+
+
+def test_de_minimal_equals_standard_on_corpus():
+    # shipped corpus: the boundary lands after a determiner either way
+    for sent in ('ein Apfel', 'das ist ein Ei', 'der alte Mann',
+                 'ein Adler', 'wie ein Baum'):
+        assert de.liaison_g2p(sent, G2P_DE, level='minimal') \
+            == de.liaison_g2p(sent, G2P_DE, level='standard'), sent
+
+
+def test_de_minimal_diverges_for_lexical_w1():
+    # the only discriminating pair type: lexical W1 (non-determiner)
+    # + vowel-initial lexical W2 -> boundary at standard only
+    assert de.liaison_g2p('ich esse ein Apfel', G2P_DE,
+                          level='minimal') == 'iC.E.s@.ajn a.pf@l'
+    assert de.liaison_g2p('ich esse ein Apfel', G2P_DE,
+                          level='standard') == 'iC E.s@.ajn a.pf@l'

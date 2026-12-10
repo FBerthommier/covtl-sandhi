@@ -117,6 +117,32 @@ Defaults: CLI `--sandhi off` (bit-identical), Python API
 called **without** a level reproduce exactly the behavior of the
 5-language patch.
 
+### Experimental notes (0.1.1) — read before interpreting the grid
+
+Two observations from notebook `nb03` (finding `F02`), documented to
+prevent misreadings; both are locked by tests. No rule is changed by
+these notes.
+
+* **en — linking-r re-syllabifies, it does not add segments.** For
+  "far away" at an identical per-word g2p: `off` ≡ `minimal` exactly
+  (`faR.@.we`); `standard` moves the syllable boundary only
+  (`fa.R@.we` — the segment string `faR@we` is invariant). The rule
+  **never** inserts an /r/: a non-rhotic token (`fa` + `@.we`) stays
+  unchanged at every level. Per the F02 experiment the synthesized
+  audio of the two syllabifications is bit-identical — do not read
+  `standard` as "adding an audible r"; it matters only where the
+  engine realizes the boundary differently.
+* **de — `minimal` and `standard` coincide on the shipped corpus.**
+  For every German sentence of the test corpus (`ein Apfel`,
+  `das ist ein Ei`, `der alte Mann`, `ein Adler`, `wie ein Baum`) the
+  two levels produce identical outputs: the boundary lands after a
+  determiner either way. They diverge only for a NON-determiner
+  lexical W1 followed by a vowel-initial lexical W2 (`ich esse …`:
+  boundary at `standard` only — `iC E.s@.ajn a.pf@l` vs
+  `iC.E.s@.ajn a.pf@l`). On this corpus the `de` grid is effectively
+  a single level; `careful` remains the only level that lifts the
+  function-word exemption.
+
 ## The three modes (`--sandhi-mode`) — the historical implementations, optional
 
 | mode | principle | default |

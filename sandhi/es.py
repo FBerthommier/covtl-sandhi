@@ -4,101 +4,104 @@
 """
 liaison_es.py
 =============
-Module de sandhi espagnol — **enlace** (resyllabification) +
-**alternance des conjonctions** (y→e, o→u), trois modes en option
-(``off`` par défaut).
+Spanish sandhi module — **enlace** (resyllabification) +
+**conjunction alternation** (y→e, o→u), three optional modes
+(``off`` by default).
 
-Le sandhi de l'espagnol n'est ni la consonne latente du français ni
-la gémination de l'italien : ce sont DEUX phénomènes inter-mots que
-le g2p strictement mot-à-mots ne peut pas produire :
+The Spanish sandhi is neither the French latent consonant nor the
+Italian gemination: they are TWO cross-word phenomena that a
+strictly word-by-word g2p cannot produce:
 
-* **enlace** (liaison/resyllabification) : la consonne finale de W1
-  (s, n, r, l, d, z…) — coda de sa dernière syllabe quand le mot est
-  prononcé seul — devient l'**attaque** de la première syllabe de W2
-  à initiale vocalique : « los amigos » → /lo.sa.ˈmi.ɣos/ →
-  ``lo.sa.mi.gos`` ; « un águila » → /u.ˈna.ɣi.la/ → ``u.na.gi.la`` ;
-  « por amor » → ``po.Ra.mor`` ; « es un » → ``e.sun``. Le g2p de base
-  relie déjà les mots par « . » mais laisse la consonne en coda
-  (``los.a.mi.gos``) : l'enlace la déplace d'une syllabe. L'accent
-  suit : « los aMIgos » reste sur « mi » ; « un Águila » déplace
-  l'accent sur la nouvelle syllabe liée « na » (l'orthographe du
-  mode pre le code : « náguila »).
-* **alternance des conjonctions** (miroir fonctionnel du *d*
-  eufonico italien) : « y » → « e » devant mot à initiale *i-*/*hi-*
+* **enlace** (linking/resyllabification): the final consonant of W1
+  (s, n, r, l, d, z…) — coda of its last syllable when the word is
+  pronounced alone — becomes the **onset** of the first syllable of
+  the vowel-initial W2: « los amigos » → /lo.sa.ˈmi.ɣos/ →
+  ``lo.sa.mi.gos``; « un águila » → /u.ˈna.ɣi.la/ → ``u.na.gi.la``;
+  « por amor » → ``po.Ra.mor``; « es un » → ``e.sun``. The base g2p
+  already joins the words with « . » but leaves the consonant in
+  the coda (``los.a.mi.gos``): the enlace moves it by one syllable.
+  The accent follows: « los aMIgos » stays on « mi »; « un Águila »
+  moves the accent onto the new linked syllable « na » (the pre
+  mode spelling encodes it: « náguila »).
+* **conjunction alternation** (functional mirror of the Italian
+  *d* eufonico): « y » → « e » before a word with initial *i-*/*hi-*
   (« y Ignacio » → « e Ignacio » → ``e.i.gna.Tjo``), « o » → « u »
-  devant *o-*/*ho-* (« o otro » → « u otro »). L'alternance évite
-  l'hiatus [i.i]/[o.o] — la graphie normative la code déjà, le
-  patch l'applique quand le texte source porte la forme nue.
+  before *o-*/*ho-* (« o otro » → « u otro »). The alternation
+  avoids the hiatus [i.i]/[o.o] — the normative spelling already
+  encodes it, the patch applies it when the source text carries the
+  bare form.
 
-Non traité (documenté) : la **sinalefa** (fusion de voyelles
-adjacentes, « mi hermano » → [mjeɾ.ˈma.no]) — elle SUPPRIMERAIT un
-noyau syllabique et désalignerait les plans F0 du patch prosody
-(l'invariant du framework : une clé de liaison n'est jamais un
-noyau).
+Not handled (documented): **synalepha** (merger of adjacent vowels,
+« mi hermano » → [mjeɾ.ˈma.no]) — it WOULD DELETE a syllabic
+nucleus and misalign the F0 plans of the prosody patch (the
+framework invariant: a linking key is never a nucleus).
 
-Contraintes du patch (respectées et testées sur clone) :
+Patch constraints (respected and tested on a clone):
 
-  * **aucune modification du moteur de synthèse** — le patch vit
-    dans la couche utils (texte/g2p), comme les patchs prosody,
-    liaison française et liaison italienne ; le moteur reçoit un
-    SAMPA ordinaire dont les attaque-CV des mots liés
-    (``lo.sa.mi.gos``) sont exactement la convention de son propre
-    g2p espagnol ;
-  * **compatible toutes les langues** — les tables ne s'appliquent
-    qu'à des paires de mots espagnols ; pour tout autre profil le
-    patch est inactif (avertissement + no-op) ;
-  * **compatible avec le patch prosody** (``--expressive``) et avec
-    les patchs fr/it (profils disjoints dans le même registre) :
-    l'enlace déplace une CONSONNE (jamais un noyau), donc les
-    indices de noyaux des plans F0 restent alignés ; jamais à travers
-    d'une pause (« % », « | », virgule) ;
-  * **indépendant des commits g2p précédents** — aucun import depuis
-    ``g2p_es`` : le g2p actif n'est appelé que par son interface
-    publique ``(text, warnings) -> str`` (profil ``setlang``), mot
-    par mot. Toutes les tables sont fraîches.
+  * **no modification of the synthesis engine** — the patch lives
+    in the utils layer (text/g2p), like the prosody, French
+    liaison and Italian liaison patches; the engine receives an
+    ordinary SAMPA whose CV onsets of the linked words
+    (``lo.sa.mi.gos``) are exactly the convention of its own
+    Spanish g2p;
+  * **compatible with all languages** — the tables only apply to
+    Spanish word pairs; for any other profile the patch is inactive
+    (warning + no-op);
+  * **compatible with the prosody patch** (``--expressive``) and
+    with the fr/it patches (disjoint profiles in the same
+    registry): the enlace moves a CONSONANT (never a nucleus), so
+    the nucleus indices of the F0 plans stay aligned; never across
+    a pause (« % », « | », comma);
+  * **independent of the previous g2p commits** — no import from
+    ``g2p_es``: the active g2p is only called through its public
+    interface ``(text, warnings) -> str`` (``setlang`` profile),
+    word by word. All the tables are fresh.
 
-Les trois modes (option ``--liaison`` / ``Pipeline(liaison=...)``)
+The three modes (option ``--liaison`` / ``Pipeline(liaison=...)``)
 ----------------------------------------------------------------------
-1. ``pre``  — **avant le g2p** : réécriture du TEXTE orthographique.
-   * alternance : « y » → « e », « o » → « u » (formes réelles que le
-     g2p non modifié connaît déjà, contrôlées au runtime) ;
-   * enlace : W1 amputé de sa consonne finale + W2 à initiale
-     consonantisée (« los amigos » → « lo samigos », « un águila » →
-     « u náguila » — l'accent écrit suit la voyelle liée), chaque
-     réécriture VÉRIFIÉE par aller-retour (le g2p du pseudo-mot doit
-     rendre exactement [consonne + prononciation de W2]). Limites
-     mesurées et acceptées (règles-vs-lexique, miroir italien) :
-     voyelles mi-fermées/ouvertes, pseudo-mots hors table de règles.
-2. ``g2p`` — **dans la couche g2p** (RECOMMANDÉ) : passerelle
-   espagnole consciente du sandhi — le g2p de base est interrogé mot
-   par mot (oracle), les paires sont fusionnées au niveau SAMPA avec
-   la consonne déplacée en ATTAQUE : « los amigos » →
-   ``lo.sa.mi.gos``, « y Ignacio » → ``e.i.gna.Tjo``. Sans paire,
-   sortie bit-identique au g2p.
-3. ``post`` — **après le g2p** : post-processeur SAMPA pur. Le g2p
-   reste totalement intact ; le patch aligne les tokens mot par mot
-   sur le SAMPA produit (y compris le SAMPA respiré « % » du plan
-   expressif) et déplace la consonne aux frontières mot-mot.
-   N'insère JAMAIS à travers une pause. Particularité : l'enlace est
-   un DÉPLACEMENT (deux slots réécrits), pas une insertion — les
-   modes g2p et post produisent des sorties identiques (l'oracle
-   étant l'identité), la différence est architecturale.
+1. ``pre``  — **before the g2p**: rewriting of the orthographic
+   TEXT.
+   * alternation: « y » → « e », « o » → « u » (real forms that
+     the unmodified g2p already knows, controlled at runtime);
+   * enlace: W1 amputated of its final consonant + W2 with
+     consonantized initial (« los amigos » → « lo samigos », « un
+     águila » → « u náguila » — the written accent follows the
+     linked vowel), each rewriting CHECKED by round-trip (the g2p
+     of the pseudo-word must yield exactly [consonant +
+     pronunciation of W2]). Measured and accepted limits
+     (rules-vs-lexicon, mirror of the Italian table): mid
+     closed/open vowels, pseudo-words outside the rule table.
+2. ``g2p`` — **inside the g2p layer** (RECOMMENDED): sandhi-aware
+   Spanish gateway — the base g2p is queried word by word (oracle),
+   the pairs are merged at the SAMPA level with the consonant
+   moved to ONSET position: « los amigos » → ``lo.sa.mi.gos``,
+   « y Ignacio » → ``e.i.gna.Tjo``. Without a pair, output
+   bit-identical to the g2p.
+3. ``post`` — **after the g2p**: pure SAMPA post-processor. The g2p
+   stays fully intact; the patch aligns the tokens word by word
+   onto the produced SAMPA (including the breathed SAMPA « % » of
+   the expressive plan) and moves the consonant at word-word
+   boundaries. NEVER inserts across a pause. Particularity: the
+   enlace is a DISPLACEMENT (two slots rewritten), not an
+   insertion — the g2p and post modes produce identical outputs
+   (the oracle being the identity), the difference is
+   architectural.
 
 Invariants
 ----------
-* ``liaison=off`` → sorties bit-identiques au pipeline sans patch ;
-* un mode ne modifie jamais une phrase sans paire de sandhi ;
-* enlace uniquement si W1 finit par une consonne SIMPLE (jamais un
-  glide, jamais une nasale vocalisée), uniquement si W2 commence par
-  une voyelle ; alternance uniquement pour y/o nus ; jamais à
-  travers une pause.
+* ``liaison=off`` → outputs bit-identical to the pipeline without
+  the patch;
+* a mode never modifies a sentence without a sandhi pair;
+* enlace only if W1 ends in a SIMPLE consonant (never a glide,
+  never a vocalized nasal), only if W2 begins with a vowel;
+  alternation only for bare y/o; never across a pause.
 
-Références phonologiques (tables fraîches) : RAE-ASALE, « Nueva
+Phonological references (fresh tables): RAE-ASALE, « Nueva
 gramática de la lengua española » (2009), § 28.4 (enlace), § 26.6
-(alternancia y/e, o/u) ; T. Navarro Tomás, « Manual de pronunciación
-española » (CSIC, 1918) — enlace, síncopa. Usage TTS : la consonne
-liée est l'attaque de la syllabe suivante (convention du g2p
-espagnol du dépôt).
+(alternancia y/e, o/u); T. Navarro Tomás, « Manual de pronunciación
+española » (CSIC, 1918) — enlace, síncopa. TTS usage: the linked
+consonant is the onset of the following syllable (convention of
+the repository's Spanish g2p).
 """
 
 from __future__ import annotations
@@ -124,8 +127,8 @@ except ImportError:                                    # pragma: no cover
 
 
 def _rank(level) -> int:
-    """Rank effectif : ``None`` = standard (comportement v3 exact,
-    bit-identique au patch 5 langues)."""
+    """Effective rank: ``None`` = standard (exact v3 behavior,
+    bit-identical to the 5-language patch)."""
     return LEVEL_STANDARD if level is None else level_rank(level)
 
 __all__ = [
@@ -139,50 +142,50 @@ __all__ = [
     'plan_pairs',
 ]
 
-#: Modes acceptés par l'option.
+#: Modes accepted by the option.
 LIAISON_MODES: Tuple[str, ...] = ('off', 'pre', 'g2p', 'post')
 
-#: Langues supportées (le sandhi traité ici est celui de l'espagnol).
+#: Supported languages (the sandhi handled here is that of Spanish).
 LIAISON_LANGS: FrozenSet[str] = frozenset({'es'})
 
 G2PCallable = Callable[..., str]
 
 
 # ===========================================================================
-# 1. Tables phonologiques fraîches
+# 1. Fresh phonological tables
 # ===========================================================================
 
-#: Voyelles du SAMPA moteur (test « initiale de token vocalique » et
-#: « dernière syllabe de W1 = (C)V + consonne déplaçable »).
+#: Vowels of the engine SAMPA (tests "vocalic token onset" and
+#: "last syllable of W1 = (C)V + movable consonant").
 _TOK_VOWELS = frozenset('aeiouyEO269@2')
 
-#: Voyelles orthographiques espagnoles (test « W2 à initiale
-#: vocalique » pour l'enlace — l'orthographe, pas la phonétique :
-#: « hierro » a un h muet, « hay » commence par une attaque conson-
-#: antique /j/… le test final porte sur le TOKEN).
+#: Spanish orthographic vowels (test "W2 vowel-initial" for the
+#: enlace — spelling, not phonetics: « hierro » has a mute h, « hay »
+#: begins with a consonantal onset /j/… the final test bears on the
+#: TOKEN).
 _ORT_VOWELS = frozenset('aeiouáéíóúüAEIOUÁÉÍÓÚÜ')
 
-#: Clés SAMPA multi-caractères (l'enlace déplace une clé ENTIÈRE :
-#: jamais séparer tS/dZ).
+#: Multi-character SAMPA keys (the enlace moves a WHOLE key:
+#: never split tS/dZ).
 _TOKEN_PAIRS = ('tS', 'dZ')
 
-#: Alternance des conjonctions : (forme nue → forme alternée,
-#: contexte d'initiale orthographique admis de W2). Norme RAE :
-#: y→e devant i-/hi-, o→u devant o-/ho-.
+#: Conjunction alternation: (bare form → alternated form, admitted
+#: orthographic onset context of W2). RAE norm: y→e before i-/hi-,
+#: o→u before o-/ho-.
 _ALT_RESPELL: Dict[str, Tuple[str, Tuple[str, ...]]] = {
     'y': ('e', ('i', 'hi')),
     'o': ('u', ('o', 'ho')),
 }
 
-#: Décalages documentés règles-vs-lexique tolérés pour l'aller-retour
-#: du mode pre (le pseudo-mot passe par les RÈGLES, le mot droit par
-#: le LEXIQUE) — miroir de la table italienne.
+#: Documented rules-vs-lexicon shifts tolerated for the round-trip
+#: of the pre mode (the pseudo-word goes through the RULES, the
+#: right word through the LEXICON) — mirror of the Italian table.
 _PRE_TOLERANCE = frozenset({('E', 'e'), ('O', 'o'), ('s', 'z'),
                             ('T', 's')})
 
 
 def _token_keys(tok: str) -> List[str]:
-    """Token connecté → liste de clés (affriquées 'tS'/'dZ' gardées)."""
+    """Connected token → list of keys (affricates 'tS'/'dZ' kept)."""
     keys: List[str] = []
     for group in tok.split('.'):
         i = 0
@@ -198,35 +201,35 @@ def _token_keys(tok: str) -> List[str]:
 
 
 def _split_final_consonant(tok1: str) -> Optional[Tuple[str, str]]:
-    """(reste, consonne) si la dernière syllabe de tok1 finit par une
-    consonne simple déplaçable, None sinon.
+    """(rest, consonant) if the last syllable of tok1 ends in a
+    single movable consonant, else None.
 
-    'los' → ('lo', 's') ; 'es' → ('e', 's') ; 'poR' → ('po', 'R') ;
-    'un' → ('u', 'n') ; 'koR.dil' → ('koR.di', 'l'). None si le
-    token finit par une voyelle (rien à déplacer), s'il finit par un
-    glide (j/w : pas une consonne d'enlace), ou si l'amputation
-    laisserait une syllabe sans noyau ('s' seul)."""
+    'los' → ('lo', 's'); 'es' → ('e', 's'); 'poR' → ('po', 'R');
+    'un' → ('u', 'n'); 'koR.dil' → ('koR.di', 'l'). None if the
+    token ends in a vowel (nothing to move), if it ends in a glide
+    (j/w: not an enlace consonant), or if the amputation would
+    leave a syllable without a nucleus ('s' alone)."""
     if not tok1:
         return None
     last = tok1.split('.')[-1]
     keys = _token_keys(last)
     if len(keys) < 2:
-        return None                        # syllabe à une clé : garde
+        return None                        # one-key syllable: keep
     c = keys[-1]
     if len(c) != 1 or c in ('j', 'w', 'ɥ'):
-        return None                        # glide / clé double : garde
+        return None                        # glide / double key: keep
     if c in _TOK_VOWELS:
-        return None                        # finit par une voyelle
+        return None                        # ends in a vowel
     rest_last = ''.join(keys[:-1])
     if not any(k in _TOK_VOWELS for k in keys[:-1]):
-        return None                        # amputation = syllabe vide
+        return None                        # amputation = empty syllable
     head = tok1.rsplit('.', 1)[0] if '.' in tok1 else ''
     rest = f'{head}.{rest_last}' if head else rest_last
     return rest, c
 
 
 def _starts_with_vowel(tok2: str) -> bool:
-    """W2 commence par une voyelle SAMPA (attaque vocalique)."""
+    """W2 begins with a SAMPA vowel (vocalic onset)."""
     if not tok2:
         return False
     first = _token_keys(tok2.split('.')[0])
@@ -234,10 +237,10 @@ def _starts_with_vowel(tok2: str) -> bool:
 
 
 # ===========================================================================
-# 2. Découpage du texte (miroir frais des conventions de g2p_es :
-#    phrase [.!?;:]+ → '|', virgule → ' ', mots
-#    [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+ — SANS apostrophe, comme le tokenizer
-#    du g2p espagnol)
+# 2. Text splitting (fresh mirror of the conventions of g2p_es:
+#    sentence [.!?;:]+ → '|', comma → ' ', words
+#    [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+ — WITHOUT apostrophe, like the tokenizer
+#    of the Spanish g2p)
 # ===========================================================================
 
 _SENT_SPLIT = re.compile(r'[.!?;:]+\s*')
@@ -248,25 +251,25 @@ _GAP_COMMA = re.compile(r'[,–—]')
 
 
 def _norm(text: str) -> str:
-    """NFC, apostrophes typographiques, strip (miroir minimal)."""
+    """NFC, typographic apostrophes, strip (minimal mirror)."""
     text = unicodedata.normalize('NFC', text or '')
     return text.replace('’', "'").strip()
 
 
 # ===========================================================================
-# 3. Oracle : per-word du g2p actif (identité — lexique Wikipron)
+# 3. Oracle: per-word of the active g2p (identity — Wikipron lexicon)
 # ===========================================================================
 
 def liaison_oracle(word: str, g2p: G2PCallable,
                    _cache: Optional[Dict[str, str]] = None) -> str:
-    """Token SAMPA d'un mot : per-word du g2p actif (lexique →
-    exceptions → règles).
+    """SAMPA token of a word: per-word of the active g2p (lexicon →
+    exceptions → rules).
 
-    Le per-word espagnol est adossé au lexique du dépôt et mesuré
-    exact sur clone (« los » → ``los``, « amigos » → ``a.mi.gos``,
-    « y » → ``i``, « o » → ``o``…) : l'oracle est l'identité. La
-    fonction existe pour la symétrie de l'architecture (et le jour où
-    une correction s'imposerait)."""
+    The Spanish per-word is backed by the repository lexicon and
+    measured exact on a clone (« los » → ``los``, « amigos » →
+    ``a.mi.gos``, « y » → ``i``, « o » → ``o``…): the oracle is the
+    identity. The function exists for the symmetry of the
+    architecture (and for the day a correction is needed)."""
     if _cache is not None:
         cached = _cache.get(word)
         if cached is not None:
@@ -282,12 +285,12 @@ def liaison_oracle(word: str, g2p: G2PCallable,
 
 
 def supports_liaison(lang: str) -> bool:
-    """Le module de sandhi est-il actif pour cette langue ?"""
+    """Is the sandhi module active for this language?"""
     return (lang or '').lower() in LIAISON_LANGS
 
 
 # ===========================================================================
-# 4. Décision commune aux trois modes
+# 4. Decision shared by the three modes
 # ===========================================================================
 
 class _Pair:
@@ -298,20 +301,22 @@ class _Pair:
         self.i = i
         self.w1, self.w2 = w1, w2
         self.kind = kind          # 'link' (enlace) | 'alt' (y→e, o→u)
-        self.insert = insert      # clé déplacée / token alterné de W1
+        self.insert = insert      # moved key / alternated token of W1
         self.tok1, self.tok2 = tok1, tok2
 
 
 def _decide(w1: str, w2: str, tok1: str,
             tok2: str) -> Optional[Tuple[str, str]]:
-    """(kind, insert) si la paire (W1, W2) porte un sandhi, sinon None.
+    """(kind, insert) if the pair (W1, W2) carries a sandhi, else
+    None.
 
-    * W2 à initiale vocalique (token) → enlace si la dernière syllabe
-      de W1 finit par une consonne simple : insert = la clé déplacée
-      ('los'+'a.mi.gos' → ('link', 's')) ;
-    * W1 est la conjonction nue « y »/« o » et W2 commence (ortho-
-      graphie) par i-/hi- (pour y) ou o-/ho- (pour o) → alternance :
-      insert = le token alterné ('y' devant 'Ignacio' → ('alt', 'e')).
+    * W2 vowel-initial (token) → enlace if the last syllable of W1
+      ends in a simple consonant: insert = the moved key
+      ('los'+'a.mi.gos' → ('link', 's'));
+    * W1 is the bare conjunction « y »/« o » and W2 begins
+      (spelling) with i-/hi- (for y) or o-/ho- (for o) →
+      alternation: insert = the alternated token ('y' before
+      'Ignacio' → ('alt', 'e')).
     """
     if not tok1 or not tok2:
         return None
@@ -328,15 +333,15 @@ def _decide(w1: str, w2: str, tok1: str,
 
 
 def _pair_level(decision: Tuple[str, str]) -> int:
-    """Niveau minimal d'application de la règle qui a tiré."""
+    """Minimal level of application of the rule that fired."""
     if decision[0] == 'alt':
-        return LEVEL_MINIMAL               # y→e / o→u : norme
-    return LEVEL_STANDARD                  # enlace : productif
+        return LEVEL_MINIMAL               # y→e / o→u: norm
+    return LEVEL_STANDARD                  # enlace: productive
 
 
 def _decide_level(w1: str, w2: str, tok1: str, tok2: str,
                   level: str = None) -> Optional[Tuple[str, str]]:
-    """Décision v3 FILTRÉE par le niveau de couverture covtl-sandhi."""
+    """v3 decision FILTERED by the covtl-sandhi coverage level."""
     rank = _rank(level)
     decision = _decide(w1, w2, tok1, tok2)
     if decision and _pair_level(decision) <= rank:
@@ -346,21 +351,21 @@ def _decide_level(w1: str, w2: str, tok1: str, tok2: str,
 
 def plan_pairs(text: str, g2p: G2PCallable, level: str = None
                ) -> List[Tuple[List[str], List[Optional[_Pair]]]]:
-    """Plan des paires, PHRASE par PHRASE (miroir du ' | ' du SAMPA).
+    """Plan of the pairs, SENTENCE by SENTENCE (mirror of the ' | '
+    of the SAMPA).
 
-    Retourne une liste de phrases ; chaque phrase est une liste de
-    parties (virgules) ; chaque partie est (mots, paires_par_index) —
-    ``paires[k]`` décrit la paire (mot k, mot k+1) si sandhi, None
-    sinon. Les mots à token vide restent dans la liste (ils
-    s'alignent avec le SAMPA qui les saute) mais ne forment jamais de
-    paire ; le dernier slot de chaque partie est None (une virgule ne
-    liaise jamais).
+    Returns a list of sentences; each sentence is a list of parts
+    (commas); each part is (words, pairs_by_index) — ``pairs[k]``
+    describes the pair (word k, word k+1) if sandhi, else None.
+    Words with an empty token stay in the list (they align with the
+    SAMPA that skips them) but never form a pair; the last slot of
+    each part is None (a comma never links).
 
-    ``level`` (covtl-sandhi) : filtre de COUVERTURE monotone —
-    ``None``/``'standard'`` = comportement v3 exact,
-    ``'minimal'`` = alternances y→e / o→u seules,
-    ``'careful'`` = standard (aucune règle registre-dépendante
-    en espagnol ; la sinalefa reste hors périmètre : documenté).
+    ``level`` (covtl-sandhi): monotone COVERAGE filter —
+    ``None``/``'standard'`` = exact v3 behavior, ``'minimal'`` =
+    y→e / o→u alternations alone, ``'careful'`` = standard (no
+    register-dependent rule in Spanish; the synalepha stays out of
+    scope: documented).
     """
     text = _norm(text)
     cache: Dict[str, str] = {}
@@ -394,60 +399,61 @@ def plan_pairs(text: str, g2p: G2PCallable, level: str = None
 
 def _word_core(word: str, tok: str, pair_out: Optional['_Pair']
                ) -> str:
-    """Émission SAMPA du mot : token amputé de sa consonne finale
-    s'il porte un enlace sortant, token alterné s'il porte une
-    alternance, token intact sinon."""
+    """SAMPA emission of the word: token amputated of its final
+    consonant if it carries an outgoing enlace, alternated token if
+    it carries an alternation, intact token otherwise."""
     if pair_out is not None and pair_out.kind == 'alt':
-        return pair_out.insert          # y → e, o → u (token entier)
+        return pair_out.insert          # y → e, o → u (whole token)
     if pair_out is not None and pair_out.kind == 'link':
         split = _split_final_consonant(tok)
         if split:
-            return split[0]             # los → lo (consonne déplacée)
+            return split[0]             # los → lo (moved consonant)
     return tok
 
 
 def _merge_group(words: List[str], toks: List[str],
                  pairs: List[Optional[_Pair]], start: int,
                  end: int) -> str:
-    """Fusion SAMPA d'un groupe de mots chaînés [start, end]
-    (frontières incluses) : reconstruction SEGMENT PAR SEGMENT —
-    chaque mot émet (consonne reçue de la paire entrante) + (token
-    amputé/alterné/intact), les mots du groupe étant reliés par '.'.
+    """SAMPA merge of a group of chained words [start, end]
+    (boundaries included): SEGMENT BY SEGMENT reconstruction —
+    each word emits (consonant received from the incoming pair) +
+    (amputated/alternated/intact token), the words of the group
+    being joined by '.'.
 
-    Chaîne « es un amigo » : 'e' + '.' + 'su' + '.' + 'na.mi.go' →
-    'e.su.na.mi.go' (les paires chaînées se COMPOSENT — impossible
-    par décalages d'offsets : l'enlace ampute le token gauche,
-    contrairement à l'italien qui n'insère jamais)."""
+    Chain « es un amigo »: 'e' + '.' + 'su' + '.' + 'na.mi.go' →
+    'e.su.na.mi.go' (the chained pairs COMPOSE — impossible by
+    offset shifts: the enlace amputates the left token, unlike the
+    Italian module which never inserts)."""
     pieces: List[str] = []
     for i in range(start, end + 1):
         pin = pairs[i - 1] if i > start else None
         prefix = ''
         if pin is not None and pin.kind == 'link':
-            prefix = pin.insert       # consonne reçue → attaque
+            prefix = pin.insert       # received consonant → onset
         pieces.append(prefix + _word_core(words[i], toks[i],
                                           pairs[i] if i < end else None))
     return '.'.join(pieces)
 
 
 # ===========================================================================
-# 5. Mode PRE — réécriture orthographique (avant le g2p)
+# 5. PRE mode — orthographic rewriting (before the g2p)
 # ===========================================================================
 
 def _strip_final_cons_spelling(w1: str, cons: str) -> Optional[str]:
-    """W1 amputé de sa consonne finale écrite : « los » → « lo »,
-    « un » → « u », « por » → « po ». None si l'amputation est sans
-    espoir (mot d'une lettre, glide final orthographique)."""
+    """W1 amputated of its written final consonant: « los » → « lo »,
+    « un » → « u », « por » → « po ». None if the amputation is
+    hopeless (one-letter word, orthographic final glide)."""
     if len(w1) < 2 or w1[-1].lower() not in 'snrdlzcZtbvfpmkgqh':
         return None
     return w1[:-1]
 
 
 def _add_initial_cons_spelling(w2: str, cons: str) -> Optional[str]:
-    """W2 à initiale consonantisée lisible par le g2p : « amigos » →
-    « samigos », « águila » → « náguila » (l'accent ÉCRIT suit la
-    voyelle liée : l'accent du mot se déplace sur la nouvelle syllabe
-    d'attaque, /u.ˈna.ɣi.la/). None si la clé n'a pas d'orthographe
-    (R palatal, T castillan, glides)."""
+    """W2 with a consonantized initial readable by the g2p: « amigos »
+    → « samigos », « águila » → « náguila » (the WRITTEN accent
+    follows the linked vowel: the word accent moves onto the new
+    onset syllable, /u.ˈna.ɣi.la/). None if the key has no spelling
+    (palatal R, Castilian T, glides)."""
     if not w2:
         return None
     if cons in ('j', 'w', 'ɥ', 'R', 'T', 'Z', 'J', 'L', 'N', 'X',
@@ -466,21 +472,21 @@ def _keys_match(got: List[str], want: List[str]) -> bool:
 def apply_liaison_pre(text: str, g2p: G2PCallable,
                       warnings: Optional[list] = None,
                       level: str = None) -> str:
-    """Mode ``pre`` : réécrit le TEXTE pour que le g2p non modifié
-    produise le sandhi.
+    """``pre`` mode: rewrites the TEXT so that the unmodified g2p
+    produces the sandhi.
 
-    * alternance : W1 (« y »/« o ») remplacé par « e »/« u », contrôlé
-      au runtime contre le token attendu (mesuré) ;
-    * enlace : W1 amputé (« los » → « lo ») et W2 à initiale
-      consonantisée (« amigos » → « samigos », « águila » →
-      « náguila »), chaque réécriture VÉRIFIÉE par aller-retour. Un
-      mot partagé par DEUX paires chaînées compose ses éditions
-      (« es un amigo » → « e su namigo » : « un » reçoit le s- ET perd
-      son -n). L'échec d'un contrôle laisse la PAIRE sans sandhi
-      (jamais de forme fausse).
+    * alternation: W1 (« y »/« o ») replaced by « e »/« u »,
+      controlled at runtime against the (measured) expected token;
+    * enlace: W1 amputated (« los » → « lo ») and W2 with
+      consonantized initial (« amigos » → « samigos », « águila » →
+      « náguila »), each rewriting CHECKED by round-trip. A word
+      shared by TWO chained pairs composes its edits (« es un
+      amigo » → « e su namigo »: « un » receives the s- AND loses
+      its -n). A failed check leaves the PAIR without sandhi
+      (never a wrong form).
 
-    Retourne le texte réécrit (identique si aucune paire ne trouve
-    son encodage)."""
+    Returns the rewritten text (identical when no pair finds its
+    encoding)."""
     own = warnings is None
     if own:
         warnings = []
@@ -491,32 +497,32 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
 
     spans = [(m.start(), m.end(), m.group(0))
              for m in _WORD_SPLIT.finditer(text)]
-    # 1. décisions par paire (pause → pas de paire)
+    # 1. decisions per pair (pause → no pair)
     decisions: List[Optional[Tuple[str, str]]] = [None] * len(spans)
     for k in range(len(spans) - 1):
         s1, e1, w1 = spans[k]
         s2, e2, w2 = spans[k + 1]
         gap = text[e1:s2]
         if _GAP_SENT.search(gap) or _GAP_COMMA.search(gap):
-            continue                      # pause de phrase / virgule
+            continue                      # sentence pause / comma
         tok1 = liaison_oracle(w1, g2p, cache)
         tok2 = liaison_oracle(w2, g2p, cache)
         decisions[k] = _decide_level(w1, w2, tok1, tok2, level)
 
-    # 2. orthographe composée GROUPE PAR GROUPE (une édition par mot,
-    #    tout-ou-rien par chaîne : si UN mot de la chaîne n'a pas
-    #    d'encodage, la chaîne ENTIÈRE reste sans édition — jamais de
-    #    « po amor » orphelin)
+    # 2. composed spelling GROUP BY GROUP (one edit per word,
+    #    all-or-nothing per chain: if ONE word of the chain has no
+    #    encoding, the WHOLE chain stays unedited — never an
+    #    orphan « po amor »)
     new_words: List[Optional[str]] = [None] * len(spans)
 
     def _build_word(k: int) -> Optional[str]:
-        """Orthographe réécrite du mot k (None = intact/échec)."""
+        """Rewritten spelling of word k (None = intact/failure)."""
         w = spans[k][2]
         tok = liaison_oracle(w, g2p, cache)
-        pin = decisions[k - 1] if k > 0 else None   # paire entrante
-        pout = decisions[k]                          # paire sortante
+        pin = decisions[k - 1] if k > 0 else None   # incoming pair
+        pout = decisions[k]                          # outgoing pair
         if pout is not None and pout[0] == 'alt':
-            return pout[1]           # y → e, o → u (mot entier)
+            return pout[1]           # y → e, o → u (whole word)
         prefix = ''
         if pin is not None and pin[0] == 'link':
             prefix = pin[1]
@@ -525,7 +531,7 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
             split = _split_final_consonant(tok)
             amput = split[1] if split else ''
         if not prefix and not amput:
-            return None               # mot intact — pas d'édition
+            return None               # intact word — no edit
         out_w: Optional[str] = w
         if prefix:
             out_w = _add_initial_cons_spelling(w, prefix)
@@ -534,8 +540,8 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
                     f"liaison-es pre: pas d'orthographe pour la "
                     f"consonne {prefix!r} devant {w!r} — chaîne non "
                     f"liée en mode pre (utiliser le mode g2p ou post)")
-                return ''            # échec : toute la chaîne tombe
-            if amput:                 # l'amputation suit le préfixe
+                return ''            # failure: the whole chain drops
+            if amput:                 # the amputation follows the prefix
                 out_w = _strip_final_cons_spelling(out_w, amput)
         elif amput:
             out_w = _strip_final_cons_spelling(w, amput)
@@ -543,11 +549,11 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
             warnings.append(
                 f"liaison-es pre: pas d'amputation pour {w!r} "
                 f"— chaîne non liée en mode pre")
-            return ''                # échec : toute la chaîne tombe
+            return ''                # failure: the whole chain drops
         if out_w == w:
             return None
-        # aller-retour : g2p(out_w) doit rendre [préfixe] + token
-        # amputé (aux tolérances règles-vs-lexique près)
+        # round-trip: g2p(out_w) must render [prefix] + amputated
+        # token (up to the rules-vs-lexicon tolerances)
         want: List[str] = []
         if prefix:
             want.append(prefix)
@@ -560,15 +566,15 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
             return ''
         return out_w
 
-    # groupes = chaînes de paires consécutives (pause = rupture) ;
-    # None = mot sans édition (OK), '' = échec d'encodage (toute la
-    # chaîne reste alors sans sandhi — jamais de mot orphelin)
+    # groups = chains of consecutive pairs (pause = break);
+    # None = word without edit (OK), '' = encoding failure (the
+    # whole chain then stays without sandhi — never an orphan word)
     k = 0
     while k < len(spans):
         j = k
         while j + 1 < len(spans) and decisions[j] is not None:
             j += 1
-        if j > k:                     # chaîne [k..j] : tout-ou-rien
+        if j > k:                     # chain [k..j]: all-or-nothing
             built = [_build_word(x) for x in range(k, j + 1)]
             if all(b != '' for b in built):
                 for x, b in enumerate(built):
@@ -586,15 +592,15 @@ def apply_liaison_pre(text: str, g2p: G2PCallable,
 
 
 # ===========================================================================
-# 6. Modes G2P / POST — fusion au niveau SAMPA
+# 6. G2P / POST modes — merge at the SAMPA level
 # ===========================================================================
 
 def _find_slot(content: str, tok: str, from_pos: int) -> int:
-    """Cherche ``tok`` dans ``content`` comme slot délimité par des
-    séparateurs de mots ('.' ou ' ') à partir de ``from_pos`` ;
-    -1 si absent. Les points internes du token (frontières de
-    syllabe, ex. 'a.mi.gos') font partie du token et ne créent pas
-    de faux slots."""
+    """Search ``tok`` in ``content`` as a slot delimited by word
+    separators ('.' or ' ') from ``from_pos``; -1 if absent. The
+    internal dots of the token (syllable boundaries, e.g.
+    'a.mi.gos') are part of the token and do not create false
+    slots."""
     if not tok:
         return -1
     start = from_pos
@@ -615,24 +621,24 @@ def apply_liaison_post(text: str, sampa: str, g2p: G2PCallable,
                        token_view: str = 'base',
                        replace_tokens: bool = False,
                        level: str = None) -> str:
-    """Fusionne les paires de sandhi dans un SAMPA déjà produit.
+    """Merge the sandhi pairs into an already produced SAMPA.
 
     Params
     ------
-    sampa : SAMPA du g2p (monotone) ou du plan expressif (marqueurs
-        « % » et « | » présents).
-    token_view : ``'base'`` — le SAMPA vient du g2p de base (mode
-        ``post``) ; ``'oracle'`` — il vient de l'oracle du patch (mode
-        ``g2p`` expressif). Ne concerne que l'alignement.
-    replace_tokens : False = insertion seule (mode ``post`` : les
-        tokens du g2p restent intacts) ; True = la paire est réécrite
-        avec les tokens de l'oracle (mode ``g2p``). NB : l'enlace
-        étant un DÉPLACEMENT, les deux slots de la paire sont
-        toujours réécrits ; le drapeau ne change que la vue des
-        tokens hors paire.
+    sampa : SAMPA of the g2p (monotone) or of the expressive plan
+        (« % » and « | » markers present).
+    token_view : ``'base'`` — the SAMPA comes from the base g2p
+        (``post`` mode); ``'oracle'`` — it comes from the patch
+        oracle (``g2p`` expressive mode). Only affects alignment.
+    replace_tokens : False = insertion only (``post`` mode: the g2p
+        tokens stay intact); True = the pair is rewritten with the
+        oracle tokens (``g2p`` mode). NB: the enlace being a
+        DISPLACEMENT, the two slots of the pair are always
+        rewritten; the flag only changes the view of the tokens
+        outside pairs.
 
-    Jamais d'insertion à travers une pause (gap ≠ '.' / ' ') ; en cas
-    d'échec d'alignement d'une phrase, elle est retournée inchangée.
+    Never an insertion across a pause (gap ≠ '.' / ' '); when the
+    alignment of a sentence fails, it is returned unchanged.
     """
     own = warnings is None
     if own:
@@ -665,29 +671,30 @@ def apply_liaison_post(text: str, sampa: str, g2p: G2PCallable,
 def _merge_sentence(sent: str, words: List[str],
                     pairs: List[Optional[_Pair]],
                     g2p: G2PCallable) -> Tuple[str, bool]:
-    """Aligne les tokens de la phrase puis reconstruit par SEGMENTS.
+    """Align the tokens of the sentence then reconstruct by
+    SEGMENTS.
 
-    1. alignement séquentiel : chaque mot (token non vide) occupe un
-       slot délimité par '.' / ' ' dans la phrase SAMPA ; l'alignement
-       doit consommer la phrase exactement (reste vide hors '%').
-    2. reconstruction : les mots consécutifs reliés par une paire
-       forment un GROUPE ; chaque groupe est fusionné par
-       ``_merge_group`` (reconstruction segment par segment — les
-       chaînes se composent), les mots hors groupe et les pauses
-       sont recopiés tels quels."""
+    1. sequential alignment: each word (non-empty token) occupies a
+       slot delimited by '.' / ' ' in the SAMPA sentence; the
+       alignment must consume the sentence exactly (empty remainder
+       outside '%').
+    2. reconstruction: consecutive words joined by a pair form a
+       GROUP; each group is merged by ``_merge_group`` (segment by
+       segment reconstruction — the chains compose), the words
+       outside groups and the pauses are copied verbatim."""
     cache: Dict[str, str] = {}
 
     def view(w: str) -> str:
         return liaison_oracle(w, g2p, cache)
 
-    # 1. slots : (début, fin) de chaque mot tokenisé, dans l'ordre
+    # 1. slots: (start, end) of each tokenized word, in order
     slots: List[Tuple[int, int]] = []
-    token_words: List[int] = []           # index du mot de chaque slot
+    token_words: List[int] = []           # word index of each slot
     pos = 0
     for wi, w in enumerate(words):
         tok = view(w)
         if not tok:
-            continue                      # mot sans token : sauté
+            continue                      # word without token: skipped
         idx = _find_slot(sent, tok, pos)
         if idx < 0:
             return sent, False
@@ -695,22 +702,22 @@ def _merge_sentence(sent: str, words: List[str],
         token_words.append(wi)
         pos = idx + len(tok)
     if sent[pos:].strip(' %'):
-        return sent, False                # reste non aligné
+        return sent, False                # unaligned remainder
 
-    # 2. groupes de mots chaînés (paires consécutives) ; en es le
-    #    séparateur inter-mots du g2p de base est '.' (mots liés) —
-    #    une paire n'est fusionnée que si le gap est bien un
-    #    séparateur (jamais à travers '%' / '|' / ',').
+    # 2. groups of chained words (consecutive pairs); in es the
+    #    inter-word separator of the base g2p is '.' (linked
+    #    words) — a pair is merged only if the gap is indeed a
+    #    separator (never across '%' / '|' / ',').
     tok_of = {wi: slots[k] for k, wi in enumerate(token_words)}
     toks = [view(w) for w in words]
-    # segments : (premier slot, dernier slot, texte) — un segment par
-    # mot isolé OU par groupe fusionné entier
+    # segments: (first slot, last slot, text) — one segment per
+    # isolated word OR per whole merged group
     segments: List[Tuple[int, int, str]] = []
     k = 0
     n_tok = len(token_words)
     while k < n_tok:
-        # étend le groupe tant que la paire (mot_k, mot_k+1) existe
-        # ET que le gap physique est un séparateur de liaison
+        # extends the group as long as the pair (word_k, word_k+1)
+        # exists AND the physical gap is a linking separator
         j = k
         while j + 1 < n_tok:
             wi, wj = token_words[j], token_words[j + 1]
@@ -719,40 +726,40 @@ def _merge_sentence(sent: str, words: List[str],
                 break
             gap = sent[tok_of[wi][1]:tok_of[wj][0]]
             if gap not in ('.', ' '):
-                break                    # '%' / '|' / ',' : pause
+                break                    # '%' / '|' / ',': pause
             j += 1
-        if j > k:                        # groupe fusionné [k..j]
+        if j > k:                        # merged group [k..j]
             group_words = [token_words[x] for x in range(k, j + 1)]
             segments.append((k, j, _merge_group(
                 words, toks, pairs,
                 group_words[0], group_words[-1])))
-        else:                             # mot seul
+        else:                             # single word
             wi = token_words[k]
             segments.append((k, k, sent[tok_of[wi][0]:tok_of[wi][1]]))
         k = j + 1
 
-    # 3. reconstruction : les gaps/pauses originaux entre les segments
-    #    sont recopiés tels quels ('.', ' ', '%')
+    # 3. reconstruction: the original gaps/pauses between segments
+    #    are copied verbatim ('.', ' ', '%')
     out = ''
     pos = 0
     for a, b, txt in segments:
-        out += sent[pos:slots[a][0]]     # gap/pause devant le segment
+        out += sent[pos:slots[a][0]]     # gap/pause before the segment
         out += txt
         pos = slots[b][1]
-    out += sent[pos:]                     # fin de phrase (pause '%')
+    out += sent[pos:]                     # end of sentence (pause '%')
     return out, True
 
 
 def liaison_g2p(text: str, g2p: G2PCallable,
                 warnings: Optional[list] = None,
                 level: str = None) -> str:
-    """Mode ``g2p`` : passerelle espagnole consciente du sandhi.
+    """``g2p`` mode: sandhi-aware Spanish gateway.
 
-    Le g2p de base produit d'abord le SAMPA (bit-identique sans
-    paire), puis les paires sont fusionnées avec les tokens de
-    l'oracle (``replace_tokens=True``) — en espagnol l'oracle étant
-    l'identité, la fusion équivaut au déplacement, mais la voie
-    architecturale reste celle du patch français."""
+    The base g2p first produces the SAMPA (bit-identical without a
+    pair), then the pairs are merged with the oracle tokens
+    (``replace_tokens=True``) — the Spanish oracle being the
+    identity, the merge amounts to the displacement, but the
+    architectural path stays that of the French patch."""
     own = warnings is None
     if own:
         warnings = []
@@ -765,23 +772,23 @@ def liaison_g2p(text: str, g2p: G2PCallable,
 
 
 # ===========================================================================
-# 7. API covtl-sandhi — niveaux + decide_pair (Branch B)
+# 7. covtl-sandhi API — levels + decide_pair (Branch B)
 # ===========================================================================
 
 def sandhi_oracle(word: str, g2p: G2PCallable) -> str:
-    """Alias covtl-sandhi de :func:`liaison_oracle` (per-word)."""
+    """covtl-sandhi alias of :func:`liaison_oracle` (per-word)."""
     return liaison_oracle(word, g2p)
 
 
 def decide_pair(w1: str, w2: str, tok1: str, tok2: str,
                 first_in_part: bool = False,
                 level: str = 'standard') -> Optional[Tuple[str, str]]:
-    """Décision bas-niveau d'UNE paire (API ``apply_sandhi`` du
-    package) : ``(nouveau_tok1, nouveau_tok2)`` si sandhi, None sinon.
-    Alternance : le slot GAUCHE porte le token alterné
+    """Low-level decision for ONE pair (``apply_sandhi`` API of the
+    package): ``(new_tok1, new_tok2)`` if sandhi, else None.
+    Alternation: the LEFT slot carries the alternated token
     ``('y', 'Ignacio', 'i', 'i.gna.Tjo')`` → ``('e',
-    'i.gna.Tjo')`` ; enlace : déplacement — le slot gauche est
-    amputé, le droit reçoit la consonne en attaque :
+    'i.gna.Tjo')``; enlace: displacement — the left slot is
+    amputated, the right one receives the consonant in onset:
     ``('los', 'a.mi.gos')`` → ``('lo', 'sa.mi.gos')``.
     """
     decision = _decide_level(w1, w2, tok1, tok2, level)
@@ -797,16 +804,16 @@ def decide_pair(w1: str, w2: str, tok1: str, tok2: str,
 
 def sandhi_g2p(text: str, g2p: G2PCallable, level: str = 'standard',
                warnings: Optional[list] = None) -> str:
-    """Alias covtl-sandhi de :func:`liaison_g2p` (mode g2p, avec
-    niveau de couverture)."""
+    """covtl-sandhi alias of :func:`liaison_g2p` (g2p mode, with
+    coverage level)."""
     return liaison_g2p(text, g2p, warnings=warnings, level=level)
 
 
 def apply_sandhi_pre(text: str, g2p: G2PCallable,
                      level: str = 'standard',
                      warnings: Optional[list] = None) -> str:
-    """Alias covtl-sandhi de :func:`apply_liaison_pre` (mode pre,
-    avec niveau de couverture)."""
+    """covtl-sandhi alias of :func:`apply_liaison_pre` (pre mode,
+    with coverage level)."""
     return apply_liaison_pre(text, g2p, warnings=warnings, level=level)
 
 
@@ -815,8 +822,8 @@ def apply_sandhi_post(text: str, sampa: str, g2p: G2PCallable,
                       warnings: Optional[list] = None,
                       token_view: str = 'base',
                       replace_tokens: bool = False) -> str:
-    """Alias covtl-sandhi de :func:`apply_liaison_post` (mode post,
-    avec niveau de couverture)."""
+    """covtl-sandhi alias of :func:`apply_liaison_post` (post mode,
+    with coverage level)."""
     return apply_liaison_post(text, sampa, g2p, warnings=warnings,
                               token_view=token_view,
                               replace_tokens=replace_tokens,

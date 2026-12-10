@@ -1,5 +1,44 @@
 # Changelog — covtl-sandhi
 
+## 0.1.1 (2026-12-10)
+
+Documentation-only release: two experimental observations (source:
+notebook `nb03`, finding `F02`) are documented explicitly to prevent
+misreadings of the coverage grid. No rule, API or table is changed —
+the code facts below are locked by new tests.
+
+### Added
+
+- **[EXPERIMENTAL] en — the linking-r rule re-syllabifies, it does not
+  add segments** (nb03/F02). For "far away" at an identical per-word
+  g2p: `off` ≡ `minimal` exactly (`faR.@.we`); `standard` moves the
+  syllable boundary only (`fa.R@.we` — same segment string `faR@we`
+  once the dots are removed). The rule NEVER inserts an /r/: a
+  non-rhotic token (`fa` + `@.we`) stays unchanged at every level.
+  Per the F02 experiment the synthesized audio of the two
+  syllabifications is bit-identical; the README now states this so the
+  grid is not misread as "standard adds an audible r".
+- **[EXPERIMENTAL] de — minimal and standard coincide on the shipped
+  corpus** (nb03/F02). For every German sentence of the test corpus
+  (`ein Apfel`, `das ist ein Ei`, `der alte Mann`, `ein Adler`,
+  `wie ein Baum`) the outputs at `minimal` and `standard` are
+  identical (`das ist.ajn aj` etc.): the boundary lands after a
+  determiner either way. The two levels diverge only for a
+  NON-determiner lexical W1 followed by a vowel-initial lexical W2
+  (`ich esse …`: boundary at `standard` only, `iC E.s@.ajn a.pf@l`
+  vs `iC.E.s@.ajn a.pf@l`). The README states this explicitly — the
+  `de` grid is effectively a single level on the corpus, `careful`
+  remains the only level that lifts the function-word exemption.
+
+### Tests
+
+- `test_en_far_away_levels_and_segment_invariance`: locks off ≡
+  minimal, the segment-string invariance across the re-syllabification,
+  and the non-rhotic no-op.
+- `test_de_minimal_equals_standard_on_corpus` /
+  `test_de_minimal_diverges_for_lexical_w1`: lock the corpus
+  coincidence and the single discriminating pair type.
+
 ## 0.1.0 (2026-11-01)
 
 Première release du package **covtl-sandhi** — extraction des règles
