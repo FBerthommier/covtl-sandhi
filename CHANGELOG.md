@@ -1,5 +1,11 @@
 # Changelog — covtl-sandhi
 
+## 0.1.2 (2026-12-11)
+
+Same content as 0.1.1 below (documentation release). Version number
+raised for PyPI only: 0.1.1 was published there on 2026-11-17 and PyPI
+never allows a re-upload.
+
 ## 0.1.1 (2026-12-10)
 
 Documentation-only release: two experimental observations (source:
