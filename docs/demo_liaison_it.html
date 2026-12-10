@@ -93,8 +93,7 @@ code { background: #eef7f1; border-radius: 4px; padding: 1px 5px;
             (<code>a.kka.sa</code>) sont exactement la convention de
             son propre g2p italien</td>
         <td>✔ vérifié (WAV synthétisés par syltraj)</td></tr>
-    <tr><td>Compatible <b>toutes les langues</b> (en, de, es, pt :
-            no-op + avertissement ; fr : patch français v1)</td>
+    <tr><td>Compatible <b>toutes les langues</b> (en, de, es, pt : no-op + avertissement ; fr : patch français v1 — pack v1–v3 ; covtl-sandhi ≥ 0.1.0 ajoute le module anglais)</td>
         <td>✔ testé</td></tr>
     <tr><td>Compatible <b>patch prosody</b> (<code>--expressive</code>) :
             jamais d'insertion à travers une pause « % »/« | » ;
@@ -255,7 +254,7 @@ code { background: #eef7f1; border-radius: 4px; padding: 1px 5px;
 <div class="card">
   <h3><span class="text">« this is easy for us (en) »</span>
       <span class="tag">en</span></h3>
-  <div class="note">Contrôle multilingue : avec --liaison g2p la sortie est BIT-IDENTIQUE (avertissement « fr/it only »). Le patch n&#x27;affecte aucune autre langue.</div>
+  <div class="note">Contrôle multilingue : avec --liaison g2p la sortie est BIT-IDENTIQUE (avertissement « fr/it only »). Le patch n&#x27;affecte aucune autre langue. Comportement du pack v1–v3 : covtl-sandhi (≥ 0.1.0) ajoute le module anglais (a/an + linking-r).</div>
   <table>
     <tr><th>mode</th><th>SAMPA moteur</th><th>durée</th><th>écoute</th></tr>
     <tr><td class="mode">off</td><td class="sampa">Dis.iz.i.zi.fOR.@s</td><td>2.37 s</td><td class="audio"></td></tr><tr><td class="mode best">g2p</td><td class="sampa">Dis.iz.i.zi.fOR.@s</td><td>2.37 s</td><td class="audio"><div class="warn">⚠ liaison &#x27;g2p&#x27; ignored: no liaison rules for &#x27;en&#x27; (fr/it only)</div></td></tr>

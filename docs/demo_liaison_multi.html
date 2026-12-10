@@ -57,8 +57,7 @@ code { background: #eef2fb; border-radius: 4px; padding: 1px 5px;
      🇮🇹 <b>a.kka.sa</b> · 🇪🇸 <b>lo.sa.mi.gos</b> · 🇵🇹
      <b>o.Z@.mi.guS</b> · 🇩🇪 <b>ajn a.pf@l</b>. Simulations WAV
      articulatoires (COVTL + VocalTractLab), générées par le clone.</p>
-  <p>Chaque langue reçoit SON sandhi ; les autres profils (dont
-     l'anglais) sont no-op + avertissement. Détails français :
+  <p>Chaque langue reçoit SON sandhi ; les autres profils (dont l'anglais) sont no-op + avertissement (pack v1–v3 ; covtl-sandhi ≥ 0.1.0 ajoute le module anglais). Détails français :
      <code>demo_liaison_fr.html</code> ; italien :
      <code>demo_liaison_it.html</code>.</p>
 </header>
@@ -176,7 +175,7 @@ code { background: #eef2fb; border-radius: 4px; padding: 1px 5px;
 <div class="card">
   <h3><span class="text">« this is easy for us »</span>
       <span class="tag">en</span>🇬🇧</h3>
-  <div class="note">Contrôle multilingue : avec --liaison g2p la sortie est BIT-IDENTIQUE (avertissement « fr/it/es/pt/de only »). Le patch n&#x27;affecte aucune autre langue.</div>
+  <div class="note">Contrôle multilingue : avec --liaison g2p la sortie est BIT-IDENTIQUE (avertissement « fr/it/es/pt/de only »). Le patch n&#x27;affecte aucune autre langue. Comportement du pack v1–v3 : covtl-sandhi (≥ 0.1.0) ajoute le module anglais (a/an + linking-r).</div>
   <table>
     <tr><th>mode</th><th>SAMPA moteur</th><th>durée</th>
         <th>écoute</th></tr>
@@ -495,9 +494,7 @@ code { background: #eef2fb; border-radius: 4px; padding: 1px 5px;
             dans <code>vtl_synth/utils/</code> (comme prosody_f0),
             le moteur reçoit un SAMPA ordinaire</td>
         <td>✔ 384 tests (ère pack 5 langues ; 3 échecs pré-existants du clone vierge)</td></tr>
-    <tr><td><b>Compatibilité inter-langues</b> — tables gated par
-            profil : chaque langue reçoit son sandhi, les autres
-            (dont en) sont no-op + avertissement</td>
+    <tr><td><b>Compatibilité inter-langues</b> — tables gated par profil : chaque langue reçoit son sandhi, les autres (dont en) sont no-op + avertissement (pack v1–v3 ; covtl-sandhi ≥ 0.1.0 ajoute le module anglais)</td>
         <td>✔ testé croisé (5×4)</td></tr>
     <tr><td>Compatible <b>patch prosody</b> — la clé insérée/glissée
             n'est jamais un noyau : les plans F0 restent alignés ;

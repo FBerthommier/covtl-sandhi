@@ -66,7 +66,7 @@ code { background: #eef2fb; border-radius: 4px; padding: 1px 5px;
     <tr><th>constraint</th><th>status</th></tr>
     <tr><td>No modification<b>engine</b>— the engine receives an ordinary linked SAMPA (<code>mO~.na.mi</code>)</td>
         <td>✔ verified (linked forms synthesizable by syltraj, no V~.V collapse)</td></tr>
-    <tr><td>Compatible <b>all languages</b>(the other it/es/pt/de profiles have THEIR own dedicated modules; en: no-op)</td>
+    <tr><td>Compatible <b>all languages</b>(the other it/es/pt/de profiles have THEIR own dedicated modules; en: no-op — v1–v3 pack; covtl-sandhi ≥ 0.1.0 adds the English module)</td>
         <td>✔ tested</td></tr>
     <tr><td>Compatible <b>prosody patch</b> (<code>--expressive</code>): never any insertion across a pause « % »/« | »; the nucleus indices of the F0 tiers stay aligned</td>
         <td>✔ tested (see « les enfants sont arrivés » and « vous avez un très grand arbre »)</td></tr>
@@ -281,7 +281,7 @@ code { background: #eef2fb; border-radius: 4px; padding: 1px 5px;
 <div class="card">
   <h3><span class="text">« this is easy for us »</span>
       <span class="tag">en</span>🇬🇧</h3>
-  <div class="note">Multilingual control: with --liaison g2p the output is BIT-IDENTICAL (warning « fr/it/es/pt/de only »). The patch does not affect any other language.</div>
+  <div class="note">Multilingual control: with --liaison g2p the output is BIT-IDENTICAL (warning « fr/it/es/pt/de only »). The patch does not affect any other language. v1–v3 pack behavior: covtl-sandhi (≥ 0.1.0) adds the English module (a/an + linking-r).</div>
   <table>
     <tr><th>mode</th><th>Engine SAMPA</th><th>duration</th>
         <th>listen</th></tr>
